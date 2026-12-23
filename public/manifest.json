@@ -1,0 +1,16 @@
+{
+  "name": "Vence — lembretes de prazos e cobranças",
+  "short_name": "Vence",
+  "description": "Lembretes de garantias, assinaturas e prazos. Seus dados ficam só no seu aparelho.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EEF0FF",
+  "theme_color": "#EEF0FF",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

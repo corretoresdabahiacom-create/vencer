@@ -13,7 +13,7 @@ export function useVenceData() {
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    (async () => {
+    const load = async () => {
       try {
         const data = await api.fetchItems();
         setWarranties((data.warranties || []).map((w) => ({ ack: defaultAck(), ...w })));
@@ -36,7 +36,10 @@ export function useVenceData() {
         setError("Não foi possível carregar seus dados.");
       }
       setLoaded(true);
-    })();
+    };
+    load();
+    addEventListener("vence-remote", load);
+    return () => removeEventListener("vence-remote", load);
   }, []);
 
   // Recalcula alertas a cada 30s enquanto o app está aberto

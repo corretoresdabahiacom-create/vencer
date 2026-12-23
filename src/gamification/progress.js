@@ -4,7 +4,7 @@ export const levelOf = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
 export const levelName = (l) => LEVELS[Math.min(l, LEVELS.length) - 1];
 export const levelFloor = (l) => 50 * (l - 1) ** 2;
 
-const XP = { add: 10, ack: 5, resolve: 20, keep: 5, cancel: 30, check: 10, share: 10 };
+const XP = { add: 10, ack: 5, resolve: 20, keep: 5, cancel: 30, check: 10, share: 10, desafio: 10 };
 const DAILY_CAP = 5; // evita "farmar" XP cadastrando e apagando
 const PRAISE = ["Mandou bem!", "Boa!", "Isso aí!", "Tudo sob controle!", "Show!", "Caprichou!"];
 const pick = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
@@ -53,6 +53,7 @@ export function applyEvent(prev, type, ctx = {}, today) {
     if (s.streak % 7 === 0 && s.freezes < 2) { s.freezes += 1; toasts.push({ icon: "escudo", text: "Você ganhou uma proteção de sequência." }); }
     burst = s.streak % 7 === 0;
   }
+  if (type === "desafio") s.daily.done.desafio = true;
   if (type === "add" || type === "resolve" || type === "ack") s.daily.done.act = true;
   if (type === "cancel") { s.saved += ctx.annual || 0; toasts.push({ icon: "selo", text: `Você vai poupar R$ ${Math.round(ctx.annual || 0)} por ano!` }); burst = true; }
   if (type === "resolve") { burst = true; toasts.push({ icon: "selo", text: pick() }); }

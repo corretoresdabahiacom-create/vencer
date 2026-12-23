@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import { ShieldCheck, RefreshCcw, CalendarClock, LayoutDashboard, Bell, Settings, Trophy, Ghost, Wallet, ListChecks, Flame, Star, Shield } from "lucide-react";
 
 // Ícone "3D": ladrilho com gradiente, brilho e sombra de volume; inclina seguindo o ponteiro.
@@ -21,10 +21,10 @@ export const KINDS = {
 export default function Icon3D({ kind, size = 44, className = "" }) {
   const ref = useRef(null);
   const { Icon, c1, c2 } = KINDS[kind];
-  const [n, setN] = useState(0);
   useEffect(() => {
     const host = ref.current?.closest("button, label") || ref.current;
-    const press = () => setN((x) => x + 1);
+    // Reinicia a animação sem recriar o elemento: recriar no meio do toque fazia o clique se perder.
+    const press = () => { const el = ref.current; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); };
     host.addEventListener("pointerdown", press);
     return () => host.removeEventListener("pointerdown", press);
   }, []);
@@ -32,8 +32,7 @@ export default function Icon3D({ kind, size = 44, className = "" }) {
     <span className={`inline-block shrink-0 ${className}`} style={{ width: size, height: size }}>
       <span
         ref={ref}
-        key={n}
-        className={`relative flex items-center justify-center w-full h-full ${n ? "flip" : ""}`}
+        className="relative flex items-center justify-center w-full h-full"
         style={{
           borderRadius: "30%",
           background: `linear-gradient(145deg, ${c1}, ${c2})`,

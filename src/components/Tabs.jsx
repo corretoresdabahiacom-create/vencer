@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Icon3D from "./Icon3D.jsx";
 import icon from "../../public/icons/icon.svg?inline";
 
@@ -54,9 +53,9 @@ export default function Tabs({ active, onChange, onSettings }) {
 }
 
 export function Logo({ size = 40 }) {
-  const [n, setN] = useState(0);
+  const flip = (e) => { const el = e.currentTarget; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); };
   return (
-    <span key={n} onPointerDown={() => setN((x) => x + 1)} className={`${n ? "flip" : ""} inline-block shrink-0`} style={{ width: size, height: size }}>
+    <span onPointerDown={flip} className="inline-block shrink-0" style={{ width: size, height: size }}>
       <img src={icon} alt="Vence" width={size} height={size} style={{ filter: "drop-shadow(0 8px 10px rgba(67,56,202,.45))" }} />
     </span>
   );

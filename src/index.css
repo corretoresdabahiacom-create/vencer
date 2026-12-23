@@ -100,3 +100,7 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* iOS: campo de data/hora tem largura própria e vazava do card */
+input[type="date"].input, input[type="time"].input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+.input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }

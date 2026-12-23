@@ -1,5 +1,5 @@
 // Camada de dados do Vence — 100% local: tudo fica no aparelho (localStorage).
-// Não há servidor, login nem envio de dados para fora.
+// Sair do aparelho só se a pessoa criar conta (src/cloud).
 // shortcut: localStorage limpa se o usuário apagar os dados do navegador; por isso há backup (exportData).
 
 const STORAGE_KEY = "vence-data-v2";
@@ -11,12 +11,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 function readLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return { warranties: d.warranties || [], subs: d.subs || [], prazos: d.prazos || [], money: d.money || [], tasks: d.tasks || [] };
+    return { warranties: d.warranties || [], subs: d.subs || [], prazos: d.prazos || [], money: d.money || [], tasks: d.tasks || [], accounts: d.accounts || [] };
   } catch {
-    return { warranties: [], subs: [], prazos: [], money: [], tasks: [] };
+    return { warranties: [], subs: [], prazos: [], money: [], tasks: [], accounts: [] };
   }
 }
-const writeLocal = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+const writeLocal = (d) => { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); globalThis.dispatchEvent?.(new Event("vence-local")); };
+export const readAll = readLocal;
+export const writeAll = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); // usado pela sincronização: não avisa de volta
 
 function add(list, item) {
   const data = readLocal();
@@ -73,7 +75,7 @@ export async function touchLastUsed(id) {
   return item;
 }
 
-// Dinheiro e tarefas: list = "money" | "tasks". Com id atualiza, sem id cria.
+// Dinheiro, tarefas e contas: list = "money" | "tasks" | "accounts". Com id atualiza, sem id cria.
 export function saveEntry(list, item) {
   const data = readLocal();
   const saved = item.id ? item : { ...item, id: uid() };
@@ -96,7 +98,7 @@ export function importData(text) {
   const d = JSON.parse(text);
   if (d.app !== "vence" || !Array.isArray(d.warranties) || !Array.isArray(d.subs) || !Array.isArray(d.prazos))
     throw new Error("Arquivo de backup inválido.");
-  writeLocal({ warranties: d.warranties, subs: d.subs, prazos: d.prazos, money: Array.isArray(d.money) ? d.money : [], tasks: Array.isArray(d.tasks) ? d.tasks : [] });
+  writeLocal({ warranties: d.warranties, subs: d.subs, prazos: d.prazos, money: Array.isArray(d.money) ? d.money : [], tasks: Array.isArray(d.tasks) ? d.tasks : [], accounts: Array.isArray(d.accounts) ? d.accounts : [] });
 }
 
 export const clearAll = () => localStorage.removeItem(STORAGE_KEY);

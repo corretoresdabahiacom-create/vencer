@@ -8,7 +8,7 @@
 // a natureza exata do serviço prestado.
 // ─────────────────────────────────────────────────────────────────
 
-export const TERMS_VERSION = "2.1";
+export const TERMS_VERSION = "2.2";
 export const TERMS_UPDATED_AT = "2026-12-23";
 
 export const TERMS_SECTIONS = [
@@ -36,13 +36,15 @@ O uso do Aplicativo não substitui o acompanhamento direto de contratos, apólic
     title: "4. Proteção de dados pessoais (LGPD)",
     body: `Tratamos dados em conformidade com a Lei nº 13.709/2018 (LGPD).
 
-Onde ficam seus dados: somente no seu aparelho. O Aplicativo não possui cadastro nem login. Os itens que você digita (nome do produto, serviço, prazo ou tarefa, gastos e ganhos, datas, valores, observações) não são enviados à Empresa nem a terceiros, e a Empresa não tem acesso a eles.
+Onde ficam seus dados: no seu aparelho. Sem conta, os itens que você digita (nome do produto, serviço, prazo ou tarefa, contas, gastos e ganhos, datas, valores, observações) não são enviados à Empresa nem a terceiros.
+
+Conta e cópia na nuvem (opcional): se você criar uma conta, seu e-mail e senha são tratados pelo Google Firebase Authentication, e os itens (sem as fotos de notas) são guardados no Google Firestore, em servidores que podem estar fora do Brasil. A Empresa, como administradora do projeto, tem acesso técnico a esses dados e só os usa para prestar o serviço. Você pode excluir a conta e a cópia em Ajustes ("Excluir minha conta").
 
 Finalidade: calcular vencimentos e exibir alertas no próprio aparelho.
 
 Ranking com amigos (opcional): somente se você ativar, enviamos ao nosso servidor o apelido que você escolher, seu XP e sua sequência de dias, junto com um código de convite. Nada sobre suas garantias, assinaturas, prazos, valores ou fotos é enviado. Pessoas que usam seu código ou que você adiciona veem esse apelido, XP e sequência. Você pode sair a qualquer momento no próprio ranking ("Sair e apagar meus dados do ranking"), e tudo isso é apagado do servidor. Não escolha como apelido seu nome completo nem dados pessoais.
 
-Seus direitos: como os dados estão com você, você os controla. Em Ajustes é possível exportar uma cópia (backup), restaurá-la e apagar tudo a qualquer momento. Desinstalar o Aplicativo ou limpar os dados do navegador também apaga as informações, e a Empresa não consegue recuperá-las.
+Seus direitos: você controla seus dados. Em Ajustes é possível exportar uma cópia (backup), restaurá-la e apagar tudo a qualquer momento. Desinstalar o Aplicativo ou limpar os dados do navegador também apaga as informações, salvo a cópia na nuvem de quem tem conta.
 
 Planos pagos: se houver plano pago, a cobrança é feita pela App Store ou pelo Google Play. A Empresa não recebe nem armazena dados de cartão.
 

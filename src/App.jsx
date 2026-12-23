@@ -27,11 +27,15 @@ import SettingsModal from "./components/SettingsModal.jsx";
 import WarrantyForm from "./components/WarrantyForm.jsx";
 import SubForm from "./components/SubForm.jsx";
 import PrazoForm from "./components/PrazoForm.jsx";
-import QuickAdd from "./components/QuickAdd.jsx";
+import QuickAdd, { brl } from "./components/QuickAdd.jsx";
 import Tasks, { TaskForm, TaskRow } from "./components/Tasks.jsx";
 import Money, { MoneyForm } from "./components/Money.jsx";
 import { readEntries, saveEntry, removeEntry } from "./api/client.js";
 import { todayIso } from "./utils/quick.js";
+import { openBills, accountBalance, inMonth, totals } from "./utils/money.js";
+import { DayCard, Summary } from "./components/Today.jsx";
+import { dailyFor } from "./daily.js";
+import { useCloud } from "./cloud/useCloud.js";
 import TermsGate, { TermsContent } from "./components/TermsGate.jsx";
 import { TERMS_VERSION } from "./legal/terms.js";
 
@@ -90,11 +94,23 @@ export default function App() {
   const [extra, setExtra] = useState(readEntries);
   const save = (list, item) => setExtra((x) => ({ ...x, [list]: saveEntry(list, item) }));
   const drop = (list, id) => setExtra((x) => ({ ...x, [list]: removeEntry(list, id) }));
-  const dated = extra.tasks.filter((t) => !t.done && t.date).map((t) => ({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date }));
-  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack]));
+  const cloud = useCloud();
+  useEffect(() => {
+    const reload = () => setExtra(readEntries());
+    addEventListener("vence-remote", reload);
+    return () => removeEventListener("vence-remote", reload);
+  }, []);
+  const month = todayIso().slice(0, 7);
+  const nextMonth = (() => { const n = new Date(); n.setDate(1); n.setMonth(n.getMonth() + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`; })();
+  const bills = openBills(extra.money, month, nextMonth);
+  const dated = [
+    ...extra.tasks.filter((t) => !t.done && t.date).map((t) => ({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date, time: t.time })),
+    ...bills.filter((b) => b.type === "saida").map((b) => ({ kind: "conta", id: b.id, name: b.title, dueDate: b.due })),
+  ];
+  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack, i.time]).concat(pr.state.calm));
   useEffect(() => {
     if (!isNative || !d.loaded) return;
-    ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated])).catch(() => {});
+    ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated], pr.state.calm ? null : dailyFor)).catch(() => {});
   }, [nativeSig, d.loaded]);
   const [toasts, setToasts] = useState([]);
   const today = new Date().toISOString().slice(0, 10);
@@ -153,6 +169,16 @@ export default function App() {
     toast({ icon: "selo", text: type === "tarefa" ? "Salvo em Tarefas." : "Salvo em Dinheiro." });
   };
   const todo = extra.tasks.filter((t) => !t.done && (!t.date || t.date <= todayIso()));
+  const mine = inMonth(extra.money, month);
+  const due = bills.filter((b) => b.type === "saida" && b.month === month);
+  const summary = [
+    ...(extra.accounts.length ? [["Saldo nas contas", brl(extra.accounts.reduce((s, a) => s + accountBalance(a, extra.money, month), 0)), "dinheiro"]] : []),
+    ["Sobra prevista no mês", brl(totals(mine, d.monthlyTotal).balance), "dinheiro"],
+    ["Contas a pagar no mês", brl(due.reduce((s, b) => s + b.amount, 0)), "dinheiro"],
+    ["Contas atrasadas", bills.filter((b) => b.type === "saida" && b.due < todayIso()).length, "dinheiro", bills.some((b) => b.type === "saida" && b.due < todayIso())],
+    ["Compromissos de hoje", extra.tasks.filter((t) => !t.done && t.date === todayIso()).length, "tarefas"],
+    ["Tarefas pendentes", extra.tasks.filter((t) => !t.done).length, "tarefas"],
+  ];
   const ack = (kind, id, key) => { d.ackCheckpoint(kind, id, key); act("ack"); };
   const resolve = (kind, id) => { d.resolveItem(kind, id); act("resolve"); };
   const keep = (id) => { d.touchLastUsed(id); act("keep"); };
@@ -201,6 +227,8 @@ export default function App() {
             <>
               <p className="text-base mb-4"><b>O Vence lembra você antes de perder dinheiro ou prazo.</b> Anote contas, tarefas, assinaturas e garantias; ele mostra o que fazer hoje.</p>
               <QuickAdd onSave={quickSave} />
+              <Summary onGo={setTab} rows={summary} />
+              <DayCard calm={pr.state.calm} done={pr.state.daily.date === today && !!pr.state.daily.done.desafio} onDone={() => act("desafio")} />
               {todo.length > 0 && (
                 <section className="glass rounded-3xl p-5 mb-4">
                   <h2 className="font-semibold mb-3">Para fazer hoje ({todo.length})</h2>
@@ -220,7 +248,8 @@ export default function App() {
           )}
           {tab === "tarefas" && <Tasks tasks={extra.tasks} onToggle={toggleTask} onDelete={(id) => drop("tasks", id)}
             onEdit={(item) => setEditing({ kind: "tarefa", item })} onCalendar={(t) => agenda({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date })} />}
-          {tab === "dinheiro" && <Money entries={extra.money} subsMonthly={d.monthlyTotal} onDelete={(id) => drop("money", id)} onEdit={(item) => setEditing({ kind: "lancamento", item })} />}
+          {tab === "dinheiro" && <Money entries={extra.money} accounts={extra.accounts} onPay={(e) => saveList("money")(e)}
+            onAccount={saveList("accounts")} onDeleteAccount={(id) => drop("accounts", id)} subsMonthly={d.monthlyTotal} onDelete={(id) => drop("money", id)} onEdit={(item) => setEditing({ kind: "lancamento", item })} />}
 
           {tab === "assinaturas" && d.subItems.length > 0 && <MonthlyCard total={d.monthlyTotal} />}
           {tab === "assinaturas" && (
@@ -282,7 +311,7 @@ export default function App() {
       {editing && (
         <Modal onClose={closeForm}>
           {editing.kind === "tarefa" && <TaskForm initial={editing.item} onSubmit={saveList("tasks")} />}
-          {editing.kind === "lancamento" && <MoneyForm initial={editing.item} onSubmit={saveList("money")} />}
+          {editing.kind === "lancamento" && <MoneyForm accounts={extra.accounts} initial={editing.item} onSubmit={saveList("money")} />}
           {editing.kind === "garantia" && <WarrantyForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
           {editing.kind === "assinatura" && <SubForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
           {editing.kind === "prazo" && <PrazoForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
@@ -292,7 +321,7 @@ export default function App() {
       {showForm && (
         <Modal onClose={closeForm}>
           {tab === "tarefas" && <TaskForm onSubmit={saveList("tasks")} />}
-          {tab === "dinheiro" && <MoneyForm onSubmit={saveList("money")} />}
+          {tab === "dinheiro" && <MoneyForm accounts={extra.accounts} onSubmit={saveList("money")} />}
           {tab === "garantias" && <WarrantyForm onSubmit={submit(d.addWarranty)} onClose={closeForm} />}
           {tab === "assinaturas" && <SubForm onSubmit={submit(d.addSub)} onClose={closeForm} />}
           {tab === "prazos" && <PrazoForm onSubmit={submit(d.addPrazo)} onClose={closeForm} />}
@@ -301,7 +330,7 @@ export default function App() {
 
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>
-          <SettingsModal theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
+          <SettingsModal cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
         </Modal>
       )}
 

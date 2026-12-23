@@ -1,6 +1,6 @@
 # Vence
 
-Lembretes de garantias, assinaturas e prazos. **Local-first**: não há conta, login nem servidor.
+Lembretes de garantias, assinaturas e prazos. **Local-first**: a conta é opcional (Firebase, veja abaixo).
 Tudo que o usuário digita fica no aparelho (localStorage). Você não armazena dado de ninguém.
 
 ## Rodar
@@ -63,3 +63,9 @@ src/legal/terms.js       Termos (preencher [NOME DA EMPRESA], [CNPJ], [CIDADE/UF
 Na web/PWA os avisos só disparam com o app aberto (o navegador não agenda notificação local).
 Para avisar com o app fechado, sem servidor, empacote com Capacitor e use notificações locais.
 Passo a passo em `GUIA-LOJA.md`.
+
+## Conta opcional (Firebase)
+
+Projeto `vence-73b74`: login por e-mail e senha, um documento por pessoa em `users/{uid}` (sem as fotos).
+No console: ativar Authentication > E-mail/senha, criar o Firestore e publicar `firestore.rules`.
+Testes: `node scripts/check-money.mjs` (contas e sincronização).

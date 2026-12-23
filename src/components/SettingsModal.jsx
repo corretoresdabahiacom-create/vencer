@@ -3,11 +3,12 @@ import { X, Sun, Moon, MonitorSmartphone, Download, Upload, Trash2, RotateCcw, S
 import { PRESETS, DEFAULTS } from "../theme/useTheme.js";
 import { exportData, importData, clearAll } from "../api/client.js";
 import Icon3D from "./Icon3D.jsx";
+import Account from "./Account.jsx";
 
 const MODES = [["light", "Claro", Sun], ["dark", "Noite", Moon], ["auto", "Auto", MonitorSmartphone]];
 const STATUS = [["safe", "Em dia"], ["warn", "Atenção"], ["urgent", "Urgente"]];
 
-export default function SettingsModal({ theme, progress, onClose, onTerms }) {
+export default function SettingsModal({ theme, progress, cloud, onClose, onTerms }) {
   const { settings: s, set, reset } = theme;
   const fileRef = useRef(null);
   const [msg, setMsg] = useState("");
@@ -24,8 +25,10 @@ export default function SettingsModal({ theme, progress, onClose, onTerms }) {
     if (!f) return;
     try { importData(await f.text()); location.reload(); } catch (err) { setMsg(err.message || "Não consegui ler o arquivo."); }
   }
-  function wipe() {
-    if (confirm("Apagar TODOS os seus itens deste aparelho? Isso não pode ser desfeito.")) { clearAll(); location.reload(); }
+  async function wipe() {
+    if (!confirm(cloud.email ? "Apagar os itens deste aparelho e sair da conta? A cópia na nuvem fica (para apagá-la, use Excluir minha conta)." : "Apagar TODOS os seus itens deste aparelho? Isso não pode ser desfeito.")) return;
+    if (cloud.email) await cloud.logout();
+    cloud.forget(); clearAll(); location.reload();
   }
 
   return (
@@ -73,7 +76,9 @@ export default function SettingsModal({ theme, progress, onClose, onTerms }) {
         <span className="text-sm leading-snug"><b>Modo calmo</b>: esconde sequência, XP, conquistas, confete e mensagens de parabéns. Os lembretes continuam iguais.</span>
       </label>
 
-      <p className="text-sm font-semibold text-muted mb-2">Seus dados (ficam só neste aparelho)</p>
+      <Account cloud={cloud} onTerms={onTerms} />
+
+      <p className="text-sm font-semibold text-muted mb-2">Seus dados neste aparelho</p>
       <div className="flex flex-wrap gap-2 mb-2">
         <button onClick={backup} className="btn-ghost"><Download size={15} /> Exportar backup</button>
         <button onClick={() => fileRef.current.click()} className="btn-ghost"><Upload size={15} /> Importar backup</button>
@@ -81,7 +86,7 @@ export default function SettingsModal({ theme, progress, onClose, onTerms }) {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
       </div>
       {msg && <p className="text-sm text-urgent mb-2">{msg}</p>}
-      <p className="text-xs text-muted mb-5">Sem conta e sem servidor: se desinstalar o app ou limpar o navegador, os itens somem. Faça backup de vez em quando.</p>
+      <p className="text-xs text-muted mb-5">Sem conta, se desinstalar o app ou limpar o navegador os itens somem. Faça backup de vez em quando.</p>
 
       <button onClick={onTerms} className="btn-ghost"><ScrollText size={15} /> Termos e Condições</button>
     </>

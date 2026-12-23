@@ -16,7 +16,7 @@ export default function Friends({ s }) {
       <p className="text-sm text-muted mb-3">Opcional. Só o seu apelido, XP e sequência vão para o servidor. Suas garantias, valores e fotos continuam só no seu aparelho.</p>
       <input className="input mb-2" value={nick} maxLength={20} onChange={(e) => setNick(e.target.value)} placeholder="Escolha um apelido" aria-label="Apelido" />
       <input className="input mb-3" value={code} maxLength={6} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Código de convite (se tiver)" aria-label="Código de convite" />
-      <label className="flex items-start gap-2 text-sm mb-3"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1" style={{ width: 20, height: 20 }} /> Concordo em enviar meu apelido, XP e sequência para o ranking.</label>
+      <label className="flex items-start gap-2 text-sm mb-3"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1" style={{ width: 20, height: 20 }} /> Concordo em enviar meu apelido, XP e sequência. Quem tiver meu código poderá vê-los.</label>
       <button className="btn-primary w-full" disabled={!ok || nick.trim().length < 2 || s.busy} onClick={() => s.join(nick, code)}>Entrar no ranking</button>
       {s.error && <p className="text-sm text-urgent mt-2">{s.error}</p>}
     </section>

@@ -1,3 +1,5 @@
+import { brl, brl0 } from "../utils/brl.js";
+import { EyeToggle } from "./Toggles.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Icon3D, { KINDS } from "./Icon3D.jsx";
@@ -8,22 +10,30 @@ import Friends from "./Friends.jsx";
 import { useCountUp } from "../hooks/useCountUp.js";
 import { statusFor, toNumber } from "../utils/dates.js";
 
-const brl0 = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const TAB_OF = { garantia: "garantias", assinatura: "assinaturas", prazo: "prazos" };
 const LABEL = { garantia: "Garantias", assinatura: "Assinaturas", prazo: "Prazos" };
 const TONE_TEXT = { safe: "text-safe bg-safe/15", warn: "text-warn bg-warn/15", urgent: "text-urgent bg-urgent/15" };
 const FILTERS = [["todos", "Todos"], ["urgente", "Urgentes"], ["garantia", "Garantias"], ["assinatura", "Assinaturas"], ["prazo", "Prazos"]];
 
-function Stat({ kind, label, value, format, onClick, active }) {
+function StatButton({ kind, label, value, format, onClick, active }) {
   const [run, setRun] = useState(0);
   const v = useCountUp(value, run);
   return (
-    <button onClick={onClick} onPointerDown={() => setRun((x) => x + 1)} className={`glass glass-lift rounded-3xl p-3.5 sm:p-4 text-left ${active ? "ring-2 ring-accent" : ""}`}>
+    <button onClick={onClick} onPointerDown={() => setRun((x) => x + 1)} className={`glass glass-lift rounded-3xl p-3.5 sm:p-4 text-left w-full h-full ${active ? "ring-2 ring-accent" : ""}`}>
       <Icon3D kind={kind} size={38} />
       <p className="text-xl sm:text-2xl font-bold mt-3 tabular-nums whitespace-nowrap">{format(v)}</p>
       <p className="text-sm text-muted">{label}</p>
     </button>
+  );
+}
+
+function Stat(props) {
+  if (props.format !== brl && props.format !== brl0) return <StatButton {...props} />;
+  return (
+    <div className="relative">
+      <StatButton {...props} />
+      <div className="absolute top-3 right-3 z-10"><EyeToggle /></div>
+    </div>
   );
 }
 
@@ -156,7 +166,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
 
       {subCosts.length > 0 && (
         <section className="glass rounded-3xl p-5">
-          <h3 className="font-semibold mb-4">Quanto cada assinatura pesa por mês</h3>
+          <div className="flex items-center justify-between gap-2 mb-4"><h3 className="font-semibold">Quanto cada assinatura pesa por mês</h3><EyeToggle /></div>
           <div className="flex flex-col gap-3">
             {subCosts.map(({ s, m }) => (
               <button key={s.id} onPointerDown={() => setSwept((w) => ({ ...w, [s.id]: (w[s.id] || 0) + 1 }))} onClick={() => onGo("assinaturas")} className="text-left group">

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import Field from "./Field.jsx";
 import { explain } from "../cloud/useCloud.js";
 
-export default function Account({ cloud, onTerms }) {
-  const [open, setOpen] = useState(false);
+export default function Account({ cloud, onTerms, onLogout, startOpen = false }) {
+  const [open, setOpen] = useState(startOpen);
   const [mail, setMail] = useState(""), [pass, setPass] = useState(""), [msg, setMsg] = useState("");
   const [deleting, setDeleting] = useState(false);
   useEffect(() => { if (open) cloud.load().catch(() => setMsg("Sem internet.")); }, [open]);
@@ -16,12 +16,12 @@ export default function Account({ cloud, onTerms }) {
 
   return (
     <div className="mb-6">
-      <p className="text-sm font-semibold text-muted mb-2">Conta e cópia na nuvem (opcional)</p>
+      {!startOpen && <p className="text-sm font-semibold text-muted mb-2">Conta e cópia na nuvem (opcional)</p>}
       {cloud.email ? (
         <>
           <p className="text-sm mb-2 break-words">Conectado: <b>{cloud.email}</b>. {cloud.status}</p>
           <div className="flex flex-wrap gap-2 mb-2">
-            <button onClick={run(cloud.logout)} className="btn-ghost">Sair</button>
+            <button onClick={run(async () => { await cloud.logout(); onLogout?.(); })} className="btn-ghost">Sair</button>
             <button onClick={() => setDeleting(!deleting)} className="btn-ghost text-urgent">Excluir minha conta</button>
           </div>
           {deleting && (
@@ -36,10 +36,10 @@ export default function Account({ cloud, onTerms }) {
       ) : (
         <form onSubmit={run((m) => m.login(mail, pass))}>
           <Field label="E-mail"><input type="email" autoComplete="email" className="input" value={mail} onChange={(e) => setMail(e.target.value)} /></Field>
-          <Field label="Senha (6 ou mais)"><input type="password" autoComplete="current-password" className="input" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
+          <Field label="Senha (conta nova: 8 ou mais)"><input type="password" autoComplete="current-password" className="input" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
           <div className="flex flex-wrap gap-2 mb-2">
             <button type="submit" className="btn-ghost on">Entrar</button>
-            <button type="button" onClick={run((m) => m.register(mail, pass))} className="btn-ghost">Criar conta</button>
+            <button type="button" onClick={pass.length < 8 ? () => setMsg("Para criar conta, use uma senha com 8 ou mais caracteres.") : run((m) => m.register(mail, pass))} className="btn-ghost">Criar conta</button>
             <button type="button" onClick={run((m) => m.resetPassword(mail), "Se houver conta, o e-mail de troca de senha foi enviado.")} className="btn-ghost">Esqueci a senha</button>
           </div>
           <p className="text-xs text-muted">Ao criar a conta, seus itens (sem as fotos) são guardados no Google Firebase. <button type="button" onClick={onTerms} className="underline">Ver termos</button></p>

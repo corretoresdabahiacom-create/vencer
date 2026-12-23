@@ -8,13 +8,15 @@
 // a natureza exata do serviço prestado.
 // ─────────────────────────────────────────────────────────────────
 
-export const TERMS_VERSION = "2.2";
+export const TERMS_VERSION = "2.3";
 export const TERMS_UPDATED_AT = "2026-12-23";
 
 export const TERMS_SECTIONS = [
   {
     title: "1. Aceitação dos termos",
     body: `Ao instalar ou utilizar o aplicativo Vence ("Aplicativo"), você concorda integralmente com estes Termos e Condições de Uso ("Termos") e com a Política de Privacidade aqui descrita. Se não concorda com qualquer parte, não deve utilizar o Aplicativo.
+
+Idade mínima: o Aplicativo é destinado exclusivamente a maiores de 18 anos. Ele não é direcionado a crianças nem a adolescentes. Perguntamos a data de nascimento no primeiro acesso; ela é usada só nessa conferência, não é salva nem enviada. Se identificarmos conta ou participação no ranking de pessoa menor de 18 anos, os dados no servidor serão apagados. Pais ou responsáveis podem pedir a exclusão pelo contato da Seção 8.
 
 O Aplicativo é oferecido por [NOME DA EMPRESA], inscrita no CNPJ [CNPJ], ("Empresa"), incluindo seus sócios, administradores, funcionários, prepostos e parceiros comerciais (em conjunto, "Criadores").`,
   },
@@ -40,9 +42,9 @@ Onde ficam seus dados: no seu aparelho. Sem conta, os itens que você digita (no
 
 Conta e cópia na nuvem (opcional): se você criar uma conta, seu e-mail e senha são tratados pelo Google Firebase Authentication, e os itens (sem as fotos de notas) são guardados no Google Firestore, em servidores que podem estar fora do Brasil. A Empresa, como administradora do projeto, tem acesso técnico a esses dados e só os usa para prestar o serviço. Você pode excluir a conta e a cópia em Ajustes ("Excluir minha conta").
 
-Finalidade: calcular vencimentos e exibir alertas no próprio aparelho.
+Finalidade: calcular vencimentos e exibir alertas no próprio aparelho. Não há anúncios, venda de dados nem criação de perfil para publicidade.
 
-Ranking com amigos (opcional): somente se você ativar, enviamos ao nosso servidor o apelido que você escolher, seu XP e sua sequência de dias, junto com um código de convite. Nada sobre suas garantias, assinaturas, prazos, valores ou fotos é enviado. Pessoas que usam seu código ou que você adiciona veem esse apelido, XP e sequência. Você pode sair a qualquer momento no próprio ranking ("Sair e apagar meus dados do ranking"), e tudo isso é apagado do servidor. Não escolha como apelido seu nome completo nem dados pessoais.
+Ranking com amigos (opcional): somente se você ativar, enviamos ao nosso servidor o apelido que você escolher, seu XP e sua sequência de dias, junto com um código de convite. Nada sobre suas garantias, assinaturas, prazos, valores ou fotos é enviado. Quem tiver seu código pode entrar no seu ranking sem pedir sua aprovação; pessoas que usam seu código ou que você adiciona veem esse apelido, XP e sequência. Você pode sair a qualquer momento no próprio ranking ("Sair e apagar meus dados do ranking"), e tudo isso é apagado do servidor. Não escolha como apelido seu nome completo nem dados pessoais.
 
 Seus direitos: você controla seus dados. Em Ajustes é possível exportar uma cópia (backup), restaurá-la e apagar tudo a qualquer momento. Desinstalar o Aplicativo ou limpar os dados do navegador também apaga as informações, salvo a cópia na nuvem de quem tem conta.
 

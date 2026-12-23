@@ -1,3 +1,4 @@
+import { brl0 } from "../utils/brl.js";
 // Lógica pura do progresso (XP, nível, sequência, conquistas). Sem React, fácil de testar.
 export const LEVELS = ["Iniciante", "Atento", "Organizado", "Prevenido", "Guardião", "Mestre dos Prazos", "Lenda do Vence"];
 export const levelOf = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
@@ -55,7 +56,7 @@ export function applyEvent(prev, type, ctx = {}, today) {
   }
   if (type === "desafio") s.daily.done.desafio = true;
   if (type === "add" || type === "resolve" || type === "ack") s.daily.done.act = true;
-  if (type === "cancel") { s.saved += ctx.annual || 0; toasts.push({ icon: "selo", text: `Você vai poupar R$ ${Math.round(ctx.annual || 0)} por ano!` }); burst = true; }
+  if (type === "cancel") { s.saved += ctx.annual || 0; toasts.push({ icon: "selo", text: `Você vai poupar ${brl0(ctx.annual || 0)} por ano!` }); burst = true; }
   if (type === "resolve") { burst = true; toasts.push({ icon: "selo", text: pick() }); }
   if (s.daily.done.check && s.daily.done.act && !s.daily.done.bonus) {
     s.daily.done.bonus = true; gain += 15; burst = true;

@@ -1,8 +1,18 @@
 // API social do Vence (opt-in): só apelido, XP e sequência. Nunca recebe garantias, assinaturas, valores ou fotos.
 // shortcut: XP vem do aparelho (dá para forjar); serve para ranking entre amigos, não para prêmios. Se houver prêmio, validar no servidor.
 
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST, OPTIONS" };
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...CORS } });
+// O site usa o mesmo domínio; só o app instalado (Capacitor) precisa de CORS.
+const APP_ORIGINS = ["https://localhost", "capacitor://localhost"];
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+const cors = (res, origin) => {
+  if (APP_ORIGINS.includes(origin)) {
+    res.headers.set("access-control-allow-origin", origin);
+    res.headers.set("access-control-allow-headers", "content-type");
+    res.headers.set("access-control-allow-methods", "POST, OPTIONS");
+    res.headers.set("vary", "origin");
+  }
+  return res;
+};
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O/1/I
 const rand = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => ALPHA[b % ALPHA.length]).join("");
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -61,13 +71,27 @@ async function route(path, b, env) {
   return json({ error: "Não encontrado." }, 404);
 }
 
+async function handle(req, env, path) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204 });
+  if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
+  // Criar jogador e adicionar por código: limite por IP contra spam e tentativa de adivinhar código.
+  if (path !== "/api/sync" && env.LIMITER) {
+    const { success } = await env.LIMITER.limit({ key: req.headers.get("cf-connecting-ip") || "?" });
+    if (!success) return json({ error: "Muitas tentativas. Espere um minuto." }, 429);
+  }
+  const text = await req.text();
+  if (text.length > 2000) return json({ error: "Pedido grande demais." }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch { body = null; }
+  if (!body || typeof body !== "object") return json({ error: "Pedido inválido." }, 400);
+  try { return await route(path, body, env); }
+  catch { return json({ error: "Erro no servidor. Tente de novo." }, 500); }
+}
+
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(req);
-    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-    if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
-    try { return await route(path, await req.json(), env); }
-    catch { return json({ error: "Erro no servidor. Tente de novo." }, 500); }
+    return cors(await handle(req, env, path), req.headers.get("origin"));
   },
 };

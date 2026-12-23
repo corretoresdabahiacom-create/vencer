@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { parseQuick, todayIso } from "../utils/quick.js";
+import { brl } from "../utils/brl.js";
 
 const LABEL = { tarefa: "Tarefa", saida: "Gasto", entrada: "Ganho" };
-export const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 // Mostra o que entendeu antes de salvar, para a pessoa conferir.
 export default function QuickAdd({ onSave }) {

@@ -2,7 +2,7 @@
 // avisa mesmo com o app fechado: resolve o limite da versão web sem precisar de servidor.
 const pad = (n) => String(n).padStart(2, "0");
 const fmt = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-const esc = (t) => String(t).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+const esc = (t) => String(t).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\r\n|\r|\n/g, "\\n");
 const POINTS = [[-1, 8, "vence amanhã"], [0, 8, "vence hoje"], [0, 17, "vence hoje (último aviso)"]];
 
 export function downloadIcs(item) {

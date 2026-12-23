@@ -104,3 +104,17 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 /* iOS: campo de data/hora tem largura própria e vazava do card */
 input[type="date"].input, input[type="time"].input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
 .input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+
+/* Sol que vira lua */
+.theme-toggle { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 999px; display: grid; place-items: center; color: #F59E0B; background: var(--field); border: 1px solid var(--glass-border); transition: color .4s, transform .15s; }
+.theme-toggle:active { transform: scale(.9); }
+.theme-toggle.is-dark { color: #C7CCFF; }
+.theme-toggle svg { overflow: visible; transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
+.theme-toggle .orb, .theme-toggle .cut, .theme-toggle .rays { transition: all .5s cubic-bezier(.3,1.4,.5,1); transform-origin: 12px 12px; }
+.theme-toggle .rays { animation: theme-spin 14s linear infinite; }
+.theme-toggle.is-dark svg { transform: rotate(-30deg); }
+.theme-toggle.is-dark .orb { transform: scale(1.7); }
+.theme-toggle.is-dark .cut { transform: translate(-10px, 7px); }
+.theme-toggle.is-dark .rays { opacity: 0; }
+@keyframes theme-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .theme-toggle * { animation: none !important; transition: none !important; } }

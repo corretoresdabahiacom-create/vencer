@@ -27,7 +27,10 @@ import SettingsModal from "./components/SettingsModal.jsx";
 import WarrantyForm from "./components/WarrantyForm.jsx";
 import SubForm from "./components/SubForm.jsx";
 import PrazoForm from "./components/PrazoForm.jsx";
-import QuickAdd, { brl } from "./components/QuickAdd.jsx";
+import QuickAdd from "./components/QuickAdd.jsx";
+import { brl, typed, isHidden } from "./utils/brl.js";
+import { EyeToggle, ThemeToggle, useHidden } from "./components/Toggles.jsx";
+import Login from "./components/Login.jsx";
 import Tasks, { TaskForm, TaskRow } from "./components/Tasks.jsx";
 import Money, { MoneyForm } from "./components/Money.jsx";
 import { readEntries, saveEntry, removeEntry } from "./api/client.js";
@@ -42,6 +45,7 @@ import { TERMS_VERSION } from "./legal/terms.js";
 const TITLES = { painel: "Hoje", dinheiro: "Seu dinheiro", tarefas: "Suas tarefas", garantias: "Suas garantias", assinaturas: "Suas assinaturas", prazos: "Seus prazos" };
 const DUE_TABS = [["garantias", "Garantias"], ["assinaturas", "Assinaturas"], ["prazos", "Prazos"]];
 const TERMS_KEY = "vence-terms-accepted";
+const GUEST_KEY = "vence-guest"; // já passou pela tela de login
 const off = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 
 function MonthlyCard({ total }) {
@@ -50,16 +54,19 @@ function MonthlyCard({ total }) {
   return (
     <div onPointerDown={() => setRun((x) => x + 1)} className="glass rounded-3xl p-5 mb-4 flex items-center gap-4">
       <Icon3D kind="assinatura" size={52} />
-      <div>
+      <div className="flex-1 min-w-0">
         <p className="text-sm text-muted">Gasto mensal estimado</p>
-        <p className="text-3xl font-bold tabular-nums">{v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+        <p className="text-3xl font-bold tabular-nums">{brl(v)}</p>
       </div>
+      <EyeToggle />
     </div>
   );
 }
 
 export default function App() {
   const theme = useTheme();
+  const hidden = useHidden(); // redesenha a tela quando o olhinho muda
+  const [entered, setEntered] = useState(() => !!localStorage.getItem(GUEST_KEY));
   const [tab, setTab] = useState("painel");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null); // { kind, item }
@@ -100,6 +107,9 @@ export default function App() {
     addEventListener("vence-remote", reload);
     return () => removeEventListener("vence-remote", reload);
   }, []);
+  const enter = () => { localStorage.setItem(GUEST_KEY, "1"); setEntered(true); };
+  useEffect(() => { if (cloud.email) enter(); }, [cloud.email]);
+  const leave = () => { localStorage.removeItem(GUEST_KEY); setModal(null); setEntered(false); };
   const month = todayIso().slice(0, 7);
   const nextMonth = (() => { const n = new Date(); n.setDate(1); n.setMonth(n.getMonth() + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`; })();
   const bills = openBills(extra.money, month, nextMonth);
@@ -147,6 +157,13 @@ export default function App() {
 
   if (termsAccepted === null) return null;
   if (!termsAccepted) return <><Blobs /><TermsGate onAccept={acceptTerms} /></>;
+  if (!entered) return (
+    <>
+      <Blobs />
+      <Login cloud={cloud} theme={theme} onGuest={enter} onTerms={() => setModal("terms")} />
+      {modal === "terms" && <Modal onClose={() => setModal(null)}><h2 className="font-bold text-xl mb-4">Termos e Condições</h2><TermsContent /><button onClick={() => setModal(null)} className="btn-primary w-full text-lg mt-5">Fechar</button></Modal>}
+    </>
+  );
 
   const canAdd = tab !== "painel";
   const isDue = DUE_TABS.some(([id]) => id === tab);
@@ -190,7 +207,7 @@ export default function App() {
   const agenda = (item) => { if (!downloadIcs(item)) toast({ icon: "alerta", text: "Esses avisos já passaram." }); };
   const lvl = levelOf(pr.state.xp);
   const share = async () => {
-    await shareCard({ streak: pr.state.streak, levelText: `Nível ${lvl} · ${levelName(lvl)}`, saved: pr.state.saved, items: total });
+    await shareCard({ streak: pr.state.streak, levelText: `Nível ${lvl} · ${levelName(lvl)}`, saved: isHidden() ? 0 : pr.state.saved, items: total });
     act("share");
   };
   const overdue = [...d.warrantyItems, ...d.subItems, ...d.prazoItems].filter((i) => i.daysLeft < 0).length;
@@ -208,6 +225,7 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle theme={theme} />
             <button onClick={requestPermission} className={`btn-ghost ${permission === "granted" ? "on" : ""}`} style={permission === "granted" ? { background: "rgb(var(--safe))" } : undefined}>
               {permission === "granted" ? <Bell size={16} /> : <BellOff size={16} />}
               <span className="hidden sm:inline">{permission === "granted" ? "Avisos ativos" : "Ativar avisos"}</span>
@@ -265,7 +283,7 @@ export default function App() {
                 <EmptyState kind="garantia" text="Nenhuma garantia ainda. Toque em Adicionar para cadastrar o produto e a data da compra." />
               ) : d.warrantyItems.map((w, i) => (
                 <Card key={w.id} index={i} item={{ ...w, status: statusFor(w.daysLeft) }}
-                  subtitle={`Vence em ${new Date(w.expiryDate + "T00:00:00").toLocaleDateString("pt-BR")}${w.value ? ` · R$ ${w.value}` : ""}`}
+                  subtitle={`Vence em ${new Date(w.expiryDate + "T00:00:00").toLocaleDateString("pt-BR")}${w.value ? ` · ${typed(w.value)}` : ""}`} money={!!w.value}
                   onEdit={() => setEditing({ kind: "garantia", item: w })} onCalendar={() => agenda(w)} onDelete={() => d.removeItem("garantia", w.id)} />
               )))}
 
@@ -275,7 +293,7 @@ export default function App() {
               ) : d.subItems.map((s, i) => (
                 <Card key={s.id} index={i} item={{ ...s, status: statusFor(s.daysLeft) }}
                   tag={s.confirmacoes > 0 ? `confirmado ${s.confirmacoes}x` : null}
-                  subtitle={`R$ ${s.amount} · próxima cobrança ${new Date(s.nextCharge + "T00:00:00").toLocaleDateString("pt-BR")}`}
+                  money subtitle={`${typed(s.amount)} · próxima cobrança ${new Date(s.nextCharge + "T00:00:00").toLocaleDateString("pt-BR")}`}
                   onEdit={() => setEditing({ kind: "assinatura", item: s })} onCalendar={() => agenda(s)} onDelete={() => d.removeItem("assinatura", s.id)} />
               )))}
 
@@ -330,7 +348,7 @@ export default function App() {
 
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>
-          <SettingsModal cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
+          <SettingsModal onLogout={leave} cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
         </Modal>
       )}
 

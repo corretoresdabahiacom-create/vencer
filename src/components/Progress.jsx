@@ -1,9 +1,9 @@
+import { brl0 } from "../utils/brl.js";
+import { EyeToggle } from "./Toggles.jsx";
 import { Check, Share2, ShieldCheck } from "lucide-react";
 import Icon3D, { KINDS } from "./Icon3D.jsx";
 import Ring from "./Ring.jsx";
 import { levelOf, levelName, levelFloor, BADGES } from "../gamification/progress.js";
-
-const brl0 = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 function Quest({ done, text }) {
   return (
@@ -39,7 +39,7 @@ export function ProgressHero({ p, score, canCheck, today, onCheck, onShare }) {
           <Ring fraction={score / 100} tone={tone} size={40}><span className="text-xs font-bold">{score}</span></Ring><p className="text-xs text-muted">saúde do Vence</p>
         </div>
         <div className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
-          <Icon3D kind="selo" size={34} /><p className="text-base font-bold leading-tight">{brl0(p.saved)}</p><p className="text-xs text-muted">poupados/ano</p>
+          <Icon3D kind="selo" size={34} /><EyeToggle /><p className="text-base font-bold leading-tight">{brl0(p.saved)}</p><p className="text-xs text-muted">poupados/ano</p>
         </div>
       </div>
 

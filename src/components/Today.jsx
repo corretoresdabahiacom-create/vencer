@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { dailyFor } from "../daily.js";
+import { EyeToggle } from "./Toggles.jsx";
 
 export function DayCard({ done, calm, onDone }) {
   const [tip, mission] = dailyFor();
@@ -16,10 +17,10 @@ export function DayCard({ done, calm, onDone }) {
 export function Summary({ rows, onGo }) {
   return (
     <section className="glass rounded-3xl p-5 mb-4">
-      <h2 className="font-semibold mb-2">Resumo</h2>
+      <div className="flex items-center justify-between gap-2 mb-2"><h2 className="font-semibold">Resumo</h2><EyeToggle /></div>
       {rows.map(([label, value, tab, urgent]) => (
         <button key={label} onClick={() => onGo(tab)} className="flex justify-between gap-3 w-full py-1.5 text-sm text-left">
-          <span>{label}</span><b className={`tabular-nums ${urgent ? "text-urgent" : ""}`}>{value}</b>
+          <span>{label}</span><b className={`tabular-nums whitespace-nowrap ${urgent ? "text-urgent" : ""}`}>{value}</b>
         </button>
       ))}
     </section>

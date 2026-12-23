@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import Actions from "./Actions.jsx";
 import Field from "./Field.jsx";
-import { brl } from "./QuickAdd.jsx";
+import { brl } from "../utils/brl.js";
+import { EyeToggle } from "./Toggles.jsx";
 import { toNumber } from "../utils/dates.js";
 import { todayIso } from "../utils/quick.js";
 import { inMonth, totals, toCsv, isPaid, setPaid, dateIn, accountBalance } from "../utils/money.js";
@@ -63,7 +64,7 @@ function Accounts({ accounts, entries, onSave, onDelete }) {
   const month = todayIso().slice(0, 7);
   return (
     <div className="glass rounded-3xl p-5">
-      <h2 className="font-semibold mb-2">Minhas contas</h2>
+      <div className="flex items-center justify-between gap-2 mb-2"><h2 className="font-semibold">Minhas contas</h2>{accounts.length > 0 && <EyeToggle />}</div>
       {accounts.map((a) => (
         <div key={a.id} className="py-2">
           <p className="flex justify-between gap-3 text-sm"><span className="break-words min-w-0">{a.name}</span><b className="tabular-nums">{brl(accountBalance(a, entries, month))}</b></p>
@@ -102,7 +103,7 @@ export default function Money({ entries, accounts, subsMonthly, onEdit, onDelete
           <h2 className="font-semibold text-center first-letter:uppercase">{d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h2>
           <button onClick={() => setShift(shift + 1)} aria-label="Próximo mês" className="btn-ghost"><ChevronRight size={18} /></button>
         </div>
-        <p className="text-sm text-muted">Sobra prevista no mês</p>
+        <div className="flex items-center justify-between gap-2"><p className="text-sm text-muted">Sobra prevista no mês</p><EyeToggle /></div>
         <p className={`text-3xl font-bold tabular-nums mb-2 ${t.balance < 0 ? "text-urgent" : "text-safe"}`}>{brl(t.balance)}</p>
         <div className="text-sm flex flex-col gap-1">
           <p className="flex justify-between"><span>Ganhos</span><b>{brl(t.income)}</b></p>
@@ -130,6 +131,7 @@ export default function Money({ entries, accounts, subsMonthly, onEdit, onDelete
               </div>
               <p className={`font-semibold shrink-0 tabular-nums ${transf ? "" : e.type === "entrada" ? "text-safe" : "text-urgent"}`}>{transf ? "" : e.type === "entrada" ? "+ " : "− "}{brl(e.amount)}</p>
             </div>
+            <div className="flex justify-end -mb-1"><EyeToggle /></div>
             {!transf && <button onClick={() => onPay(setPaid(e, month, !paid))} aria-pressed={paid} className={`btn-ghost mt-2 ${paid ? "on" : ""}`}>{paid ? (e.type === "entrada" ? "Recebido" : "Pago") : e.type === "entrada" ? "Marcar como recebido" : "Marcar como pago"}</button>}
             <Actions name={e.title} onEdit={() => onEdit(e)} onDelete={() => onDelete(e.id)} />
           </div>

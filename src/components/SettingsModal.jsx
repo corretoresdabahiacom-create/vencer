@@ -8,7 +8,7 @@ import Account from "./Account.jsx";
 const MODES = [["light", "Claro", Sun], ["dark", "Noite", Moon], ["auto", "Auto", MonitorSmartphone]];
 const STATUS = [["safe", "Em dia"], ["warn", "Atenção"], ["urgent", "Urgente"]];
 
-export default function SettingsModal({ theme, progress, cloud, onClose, onTerms }) {
+export default function SettingsModal({ theme, progress, cloud, onClose, onTerms, onLogout }) {
   const { settings: s, set, reset } = theme;
   const fileRef = useRef(null);
   const [msg, setMsg] = useState("");
@@ -76,7 +76,7 @@ export default function SettingsModal({ theme, progress, cloud, onClose, onTerms
         <span className="text-sm leading-snug"><b>Modo calmo</b>: esconde sequência, XP, conquistas, confete e mensagens de parabéns. Os lembretes continuam iguais.</span>
       </label>
 
-      <Account cloud={cloud} onTerms={onTerms} />
+      <Account cloud={cloud} onTerms={onTerms} onLogout={onLogout} />
 
       <p className="text-sm font-semibold text-muted mb-2">Seus dados neste aparelho</p>
       <div className="flex flex-wrap gap-2 mb-2">

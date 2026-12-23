@@ -3,10 +3,11 @@ import Actions from "./Actions.jsx";
 import Modal from "./Modal.jsx";
 import Ring from "./Ring.jsx";
 import Icon3D from "./Icon3D.jsx";
+import { EyeToggle } from "./Toggles.jsx";
 
 const TONE_TEXT = { safe: "text-safe bg-safe/15", warn: "text-warn bg-warn/15", urgent: "text-urgent bg-urgent/15" };
 
-export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit, index = 0 }) {
+export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit, money, index = 0 }) {
   const [photo, setPhoto] = useState(false);
   const tone = item.status.tone;
   const [play, setPlay] = useState(0);
@@ -21,6 +22,7 @@ export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit
           {tag && <p className="text-sm text-muted">{tag}</p>}
           <p className="text-sm text-muted mt-0.5">{subtitle}</p>
         </div>
+        {money && <EyeToggle />}
         {item.photo && (
           <button onClick={() => setPhoto(true)} aria-label="Ver nota fiscal" className="shrink-0 w-10 h-10 rounded-xl overflow-hidden border border-[var(--glass-border)]">
             <img src={item.photo} alt="" className="w-full h-full object-cover" />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon3D from "./Icon3D.jsx";
+import icon from "../../public/icons/icon.svg?inline";
 
 export const TABS = [
   { id: "painel", label: "Início", kind: "painel" },
@@ -55,11 +56,8 @@ export default function Tabs({ active, onChange, onSettings }) {
 export function Logo({ size = 40 }) {
   const [n, setN] = useState(0);
   return (
-    <span key={n} onPointerDown={() => setN((x) => x + 1)} className={`${n ? "flip" : ""} inline-flex items-center justify-center text-white font-extrabold shrink-0`}
-      style={{ width: size, height: size, borderRadius: "30%", fontSize: size * 0.5,
-        background: "linear-gradient(145deg, rgb(var(--accent)), rgb(var(--accent) / .6))",
-        boxShadow: "0 8px 18px -6px rgb(var(--accent) / .8), inset 0 2px 2px rgba(255,255,255,.6), inset 0 -4px 6px rgba(0,0,0,.2)" }}>
-      V
+    <span key={n} onPointerDown={() => setN((x) => x + 1)} className={`${n ? "flip" : ""} inline-block shrink-0`} style={{ width: size, height: size }}>
+      <img src={icon} alt="Vence" width={size} height={size} style={{ filter: "drop-shadow(0 8px 10px rgba(67,56,202,.45))" }} />
     </span>
   );
 }

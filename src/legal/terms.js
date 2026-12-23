@@ -36,7 +36,7 @@ O uso do Aplicativo não substitui o acompanhamento direto de contratos, apólic
     title: "4. Proteção de dados pessoais (LGPD)",
     body: `Tratamos dados em conformidade com a Lei nº 13.709/2018 (LGPD).
 
-Onde ficam seus dados: somente no seu aparelho. O Aplicativo não possui cadastro nem login. Os itens que você digita (nome do produto, serviço ou prazo, datas, valores, observações) não são enviados à Empresa nem a terceiros, e a Empresa não tem acesso a eles.
+Onde ficam seus dados: somente no seu aparelho. O Aplicativo não possui cadastro nem login. Os itens que você digita (nome do produto, serviço, prazo ou tarefa, gastos e ganhos, datas, valores, observações) não são enviados à Empresa nem a terceiros, e a Empresa não tem acesso a eles.
 
 Finalidade: calcular vencimentos e exibir alertas no próprio aparelho.
 

@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ShieldCheck, RefreshCcw, CalendarClock, LayoutDashboard, Bell, Settings, Trophy, Ghost, Flame, Star, Shield } from "lucide-react";
+import { ShieldCheck, RefreshCcw, CalendarClock, LayoutDashboard, Bell, Settings, Trophy, Ghost, Wallet, ListChecks, Flame, Star, Shield } from "lucide-react";
 
 // Ícone "3D": ladrilho com gradiente, brilho e sombra de volume; inclina seguindo o ponteiro.
 export const KINDS = {
@@ -13,6 +13,8 @@ export const KINDS = {
   chama:      { Icon: Flame,           c1: "#FDBA74", c2: "#EA580C" },
   estrela:    { Icon: Star,            c1: "#FDE68A", c2: "#CA8A04" },
   escudo:     { Icon: Shield,          c1: "#7DD3FC", c2: "#0369A1" },
+  dinheiro:   { Icon: Wallet,          c1: "#86EFAC", c2: "#15803D" },
+  tarefa:     { Icon: ListChecks,      c1: "#7DD3FC", c2: "#2563EB" },
   zumbi:      { Icon: Ghost,           c1: "#FDBA74", c2: "#EA580C" },
 };
 

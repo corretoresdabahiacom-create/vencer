@@ -110,7 +110,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
 
   if (all.length === 0)
     return (
-      <EmptyState kind="painel" text="Seu painel aparece aqui assim que você adicionar a primeira garantia, assinatura ou prazo.">
+      <EmptyState kind="painel" text="Na aba Vencimentos, cadastre uma garantia, assinatura ou prazo para ver o resumo aqui.">
         <button onClick={onDemo} className="btn-primary"><Sparkles size={18} /> Ver com dados de exemplo</button>
       </EmptyState>
     );
@@ -161,7 +161,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
             {subCosts.map(({ s, m }) => (
               <button key={s.id} onPointerDown={() => setSwept((w) => ({ ...w, [s.id]: (w[s.id] || 0) + 1 }))} onClick={() => onGo("assinaturas")} className="text-left group">
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="truncate">{s.name}{s.isZombie && <span className="ml-2 pill text-warn bg-warn/15">esquecida?</span>}</span>
+                  <span className="break-words min-w-0">{s.name}{s.isZombie && <span className="ml-2 pill text-warn bg-warn/15">esquecida?</span>}</span>
                   <span className="tabular-nums text-muted">{brl(m)}</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-text/10 overflow-hidden">
@@ -190,7 +190,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
                 className="flex items-center gap-3 py-3 border-b border-[var(--glass-border)] last:border-0 text-left hover:translate-x-1 transition-transform">
                 <Icon3D kind={it.kind} size={36} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{it.name}</p>
+                  <p className="font-medium break-words">{it.name}</p>
                   <p className="text-xs text-muted">{new Date(it.dueDate + "T00:00:00").toLocaleDateString("pt-BR")}</p>
                 </div>
                 <span className={`pill shrink-0 ${TONE_TEXT[statusFor(it.daysLeft).tone]}`}>{it.daysLeft < 0 ? "Vencido" : `${it.daysLeft}d`}</span>

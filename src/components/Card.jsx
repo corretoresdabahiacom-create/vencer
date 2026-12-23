@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2, CalendarPlus, Pencil } from "lucide-react";
+import Actions from "./Actions.jsx";
 import Modal from "./Modal.jsx";
 import Ring from "./Ring.jsx";
 import Icon3D from "./Icon3D.jsx";
@@ -17,7 +17,7 @@ export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit
           <Icon3D kind={item.kind} size={30} />
         </Ring>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-lg truncate">{item.name}</p>
+          <p className="font-semibold text-lg leading-snug break-words">{item.name}</p>
           {tag && <p className="text-sm text-muted">{tag}</p>}
           <p className="text-sm text-muted mt-0.5">{subtitle}</p>
         </div>
@@ -26,19 +26,11 @@ export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit
             <img src={item.photo} alt="" className="w-full h-full object-cover" />
           </button>
         )}
-        <button onClick={onEdit} aria-label="Editar" title="Editar" className="shrink-0 p-2.5 rounded-full text-muted hover:text-accent hover:bg-accent/10 active:scale-90 transition">
-          <Pencil size={20} />
-        </button>
-        <button onClick={onCalendar} aria-label="Adicionar à agenda do celular" title="Adicionar à agenda" className="shrink-0 p-2.5 rounded-full text-muted hover:text-accent hover:bg-accent/10 active:scale-90 transition">
-          <CalendarPlus size={20} />
-        </button>
-        <button onClick={onDelete} aria-label="Excluir" className="shrink-0 p-2.5 rounded-full text-muted hover:text-urgent hover:bg-urgent/10 active:scale-90 transition">
-          <Trash2 size={20} />
-        </button>
       </div>
       <div className="mt-3">
         <span className={`pill ${TONE_TEXT[tone]}`}>{item.status.label}</span>
       </div>
+      <Actions onEdit={onEdit} onCalendar={onCalendar} onDelete={onDelete} name={item.name} />
       {photo && (
         <Modal onClose={() => setPhoto(false)}>
           <img src={item.photo} alt={`Nota fiscal de ${item.name}`} className="w-full rounded-2xl" />

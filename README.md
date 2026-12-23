@@ -37,6 +37,17 @@ npm run build      # gera dist/ (publicar em qualquer hospedagem estática)
 - Teste local: `npx wrangler d1 execute vencer-social --local --file worker/schema.sql` e `npx wrangler dev --local`.
 - Teste em aparelho real: ver `TESTE-APARELHO.md`.
 
+## Funções
+
+- **Início:** o que fazer hoje e "Anotar rápido" (ex.: `luz 120 dia 10`), sem IA e sem servidor.
+- **Dinheiro:** ganhos, gastos, repetição mensal, resumo por mês e categoria, CSV (planejado no LifeFlow).
+- **Tarefas:** com data, agenda .ics e aviso no app Android (planejado no LifeFlow).
+- **Vencimentos:** garantias, assinaturas e prazos.
+
+Ficou de fora de propósito: a escuta/análise emocional e demais funções de IA da ANA (dado sensível pela LGPD e exige servidor e chave paga).
+
+Autotestes: `node scripts/check-quick.mjs`, `check-money.mjs`, `check-progress.mjs`.
+
 ## Estrutura
 
 ```

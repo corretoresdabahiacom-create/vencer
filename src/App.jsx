@@ -27,10 +27,16 @@ import SettingsModal from "./components/SettingsModal.jsx";
 import WarrantyForm from "./components/WarrantyForm.jsx";
 import SubForm from "./components/SubForm.jsx";
 import PrazoForm from "./components/PrazoForm.jsx";
+import QuickAdd from "./components/QuickAdd.jsx";
+import Tasks, { TaskForm, TaskRow } from "./components/Tasks.jsx";
+import Money, { MoneyForm } from "./components/Money.jsx";
+import { readEntries, saveEntry, removeEntry } from "./api/client.js";
+import { todayIso } from "./utils/quick.js";
 import TermsGate, { TermsContent } from "./components/TermsGate.jsx";
 import { TERMS_VERSION } from "./legal/terms.js";
 
-const TITLES = { painel: "Seu painel", garantias: "Suas garantias", assinaturas: "Suas assinaturas", prazos: "Seus prazos" };
+const TITLES = { painel: "Hoje", dinheiro: "Seu dinheiro", tarefas: "Suas tarefas", garantias: "Suas garantias", assinaturas: "Suas assinaturas", prazos: "Seus prazos" };
+const DUE_TABS = [["garantias", "Garantias"], ["assinaturas", "Assinaturas"], ["prazos", "Prazos"]];
 const TERMS_KEY = "vence-terms-accepted";
 const off = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 
@@ -81,10 +87,14 @@ export default function App() {
   const d = useVenceData();
   const pr = useProgress();
   const social = useSocial(pr.state);
-  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack]));
+  const [extra, setExtra] = useState(readEntries);
+  const save = (list, item) => setExtra((x) => ({ ...x, [list]: saveEntry(list, item) }));
+  const drop = (list, id) => setExtra((x) => ({ ...x, [list]: removeEntry(list, id) }));
+  const dated = extra.tasks.filter((t) => !t.done && t.date).map((t) => ({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date }));
+  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack]));
   useEffect(() => {
     if (!isNative || !d.loaded) return;
-    ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems])).catch(() => {});
+    ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated])).catch(() => {});
   }, [nativeSig, d.loaded]);
   const [toasts, setToasts] = useState([]);
   const today = new Date().toISOString().slice(0, 10);
@@ -123,6 +133,7 @@ export default function App() {
   if (!termsAccepted) return <><Blobs /><TermsGate onAccept={acceptTerms} /></>;
 
   const canAdd = tab !== "painel";
+  const isDue = DUE_TABS.some(([id]) => id === tab);
   const closeForm = () => { setShowForm(false); setEditing(null); };
   const submit = (fn) => async (form) => {
     try { await fn(form); act("add", { items: total + 1 }); closeForm(); }
@@ -132,6 +143,16 @@ export default function App() {
     try { await d.updateItem(editing.kind, editing.item.id, form); closeForm(); toast({ icon: "selo", text: "Alterações salvas." }); }
     catch { toast({ icon: "alerta", text: "Não foi possível salvar. Tente sem a foto." }); }
   };
+  const saveList = (list) => (item) => {
+    try { save(list, item); if (!item.id) act("add"); closeForm(); }
+    catch { toast({ icon: "alerta", text: "Sem espaço no aparelho." }); }
+  };
+  const toggleTask = (t) => { save("tasks", { ...t, done: !t.done }); if (!t.done) act("resolve"); };
+  const quickSave = ({ type, title, amount, date }) => {
+    saveList(type === "tarefa" ? "tasks" : "money")(type === "tarefa" ? { title, date, done: false } : { type, title, amount, date, category: "Outros", monthly: false });
+    toast({ icon: "selo", text: type === "tarefa" ? "Salvo em Tarefas." : "Salvo em Dinheiro." });
+  };
+  const todo = extra.tasks.filter((t) => !t.done && (!t.date || t.date <= todayIso()));
   const ack = (kind, id, key) => { d.ackCheckpoint(kind, id, key); act("ack"); };
   const resolve = (kind, id) => { d.resolveItem(kind, id); act("resolve"); };
   const keep = (id) => { d.touchLastUsed(id); act("keep"); };
@@ -157,7 +178,7 @@ export default function App() {
           <div className="flex items-center gap-3 min-w-0">
             <span className="md:hidden"><Logo /></span>
             <div className="min-w-0">
-              <h1 className="text-xl md:text-3xl font-bold tracking-tight truncate" key={tab}><span className="rise inline-block">{TITLES[tab]}</span></h1>
+              <h1 className="text-lg min-[360px]:text-xl md:text-3xl font-bold tracking-tight leading-tight" key={tab}><span className="rise inline-block">{TITLES[tab]}</span></h1>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -177,10 +198,29 @@ export default function App() {
 
         <div key={tab} className="fade">
           {tab === "painel" && (
+            <>
+              <p className="text-base mb-4"><b>O Vence lembra você antes de perder dinheiro ou prazo.</b> Anote contas, tarefas, assinaturas e garantias; ele mostra o que fazer hoje.</p>
+              <QuickAdd onSave={quickSave} />
+              {todo.length > 0 && (
+                <section className="glass rounded-3xl p-5 mb-4">
+                  <h2 className="font-semibold mb-3">Para fazer hoje ({todo.length})</h2>
+                  <div className="flex flex-col gap-3">{todo.map((t) => <TaskRow key={t.id} t={t} onToggle={toggleTask} />)}</div>
+                </section>
+              )}
             <Dashboard warrantyItems={d.warrantyItems} subItems={d.subItems} prazoItems={d.prazoItems}
               monthlyTotal={d.monthlyTotal} onGo={setTab} onDemo={loadDemo}
               progress={pr.state} social={social} hero={{ score, canCheck: d.activeAlerts.length === 0, today, onCheck: () => act("check"), onShare: share }} />
+            </>
           )}
+
+          {isDue && (
+            <div className="flex gap-2 mb-4" role="group" aria-label="Tipo de vencimento">
+              {DUE_TABS.map(([id, label]) => <button key={id} onClick={() => setTab(id)} className={`btn-ghost flex-1 justify-center !px-2 ${tab === id ? "on" : ""}`}>{label}</button>)}
+            </div>
+          )}
+          {tab === "tarefas" && <Tasks tasks={extra.tasks} onToggle={toggleTask} onDelete={(id) => drop("tasks", id)}
+            onEdit={(item) => setEditing({ kind: "tarefa", item })} onCalendar={(t) => agenda({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date })} />}
+          {tab === "dinheiro" && <Money entries={extra.money} subsMonthly={d.monthlyTotal} onDelete={(id) => drop("money", id)} onEdit={(item) => setEditing({ kind: "lancamento", item })} />}
 
           {tab === "assinaturas" && d.subItems.length > 0 && <MonthlyCard total={d.monthlyTotal} />}
           {tab === "assinaturas" && (
@@ -241,6 +281,8 @@ export default function App() {
 
       {editing && (
         <Modal onClose={closeForm}>
+          {editing.kind === "tarefa" && <TaskForm initial={editing.item} onSubmit={saveList("tasks")} />}
+          {editing.kind === "lancamento" && <MoneyForm initial={editing.item} onSubmit={saveList("money")} />}
           {editing.kind === "garantia" && <WarrantyForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
           {editing.kind === "assinatura" && <SubForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
           {editing.kind === "prazo" && <PrazoForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
@@ -249,6 +291,8 @@ export default function App() {
 
       {showForm && (
         <Modal onClose={closeForm}>
+          {tab === "tarefas" && <TaskForm onSubmit={saveList("tasks")} />}
+          {tab === "dinheiro" && <MoneyForm onSubmit={saveList("money")} />}
           {tab === "garantias" && <WarrantyForm onSubmit={submit(d.addWarranty)} onClose={closeForm} />}
           {tab === "assinaturas" && <SubForm onSubmit={submit(d.addSub)} onClose={closeForm} />}
           {tab === "prazos" && <PrazoForm onSubmit={submit(d.addPrazo)} onClose={closeForm} />}

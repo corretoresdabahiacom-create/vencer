@@ -27,8 +27,8 @@ export async function syncNative(items) {
     const ack = it.ack || defaultAck();
     for (const [key, cp] of Object.entries(getCheckpoints(it.dueDate))) {
       if (ack[key]) continue;
-      out.push({ at: cp.time, title: `Vence: ${it.name}`, body: `${cp.label}. Abra o Vence e toque em "Ciente" ou "Resolvido".` });
-      out.push({ at: cp.time + 3600000, title: `Ainda pendente: ${it.name}`, body: `${cp.label}. Toque em "Ciente" ou "Resolvido" para parar os avisos.` });
+      out.push({ at: cp.time, title: `Vence: ${it.name}`, body: `${cp.label}. Abra o Vence e ${it.kind === "tarefa" ? "marque como feita" : 'toque em "Ciente" ou "Resolvido"'}.` });
+      out.push({ at: cp.time + 3600000, title: `Ainda pendente: ${it.name}`, body: `${cp.label}. ${it.kind === "tarefa" ? "Marque como feita" : 'Toque em "Ciente" ou "Resolvido"'} para parar os avisos.` });
     }
   }
   const list = out.filter((n) => n.at > now).sort((a, b) => a.at - b.at).slice(0, MAX)

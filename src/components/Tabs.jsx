@@ -2,10 +2,10 @@ import { useState } from "react";
 import Icon3D from "./Icon3D.jsx";
 
 export const TABS = [
-  { id: "painel", label: "Painel", kind: "painel" },
-  { id: "garantias", label: "Garantias", kind: "garantia" },
-  { id: "assinaturas", label: "Assinaturas", kind: "assinatura" },
-  { id: "prazos", label: "Prazos", kind: "prazo" },
+  { id: "painel", label: "Início", kind: "painel" },
+  { id: "dinheiro", label: "Dinheiro", kind: "dinheiro" },
+  { id: "tarefas", label: "Tarefas", kind: "tarefa" },
+  { id: "garantias", label: "Vencimentos", kind: "prazo", also: ["assinaturas", "prazos"] },
 ];
 
 // Mobile: barra de vidro flutuante embaixo. Desktop (>= md): barra lateral de vidro.
@@ -17,8 +17,8 @@ export default function Tabs({ active, onChange, onSettings }) {
         style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
         aria-label="Navegação"
       >
-        {TABS.map(({ id, label, kind }) => {
-          const on = active === id;
+        {TABS.map(({ id, label, kind, also }) => {
+          const on = active === id || also?.includes(active);
           return (
             <button key={id} onClick={() => onChange(id)} aria-current={on ? "page" : undefined}
               className={`flex-1 flex flex-col items-center gap-1 py-1.5 rounded-2xl transition-all duration-300 ${on ? "bg-accent/15 -translate-y-1" : "opacity-70"}`}>
@@ -34,8 +34,8 @@ export default function Tabs({ active, onChange, onSettings }) {
           <Logo />
           <p className="text-2xl font-bold tracking-tight">Vence</p>
         </div>
-        {TABS.map(({ id, label, kind }) => {
-          const on = active === id;
+        {TABS.map(({ id, label, kind, also }) => {
+          const on = active === id || also?.includes(active);
           return (
             <button key={id} onClick={() => onChange(id)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl mb-1.5 text-base text-left transition-all duration-300 ${on ? "bg-accent/15 font-semibold translate-x-1" : "text-muted hover:bg-text/5"}`}>

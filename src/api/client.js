@@ -11,9 +11,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 function readLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return { warranties: d.warranties || [], subs: d.subs || [], prazos: d.prazos || [] };
+    return { warranties: d.warranties || [], subs: d.subs || [], prazos: d.prazos || [], money: d.money || [], tasks: d.tasks || [] };
   } catch {
-    return { warranties: [], subs: [], prazos: [] };
+    return { warranties: [], subs: [], prazos: [], money: [], tasks: [] };
   }
 }
 const writeLocal = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
@@ -73,6 +73,22 @@ export async function touchLastUsed(id) {
   return item;
 }
 
+// Dinheiro e tarefas: list = "money" | "tasks". Com id atualiza, sem id cria.
+export function saveEntry(list, item) {
+  const data = readLocal();
+  const saved = item.id ? item : { ...item, id: uid() };
+  data[list] = item.id ? data[list].map((x) => (x.id === item.id ? saved : x)) : [...data[list], saved];
+  writeLocal(data);
+  return data[list];
+}
+export function removeEntry(list, id) {
+  const data = readLocal();
+  data[list] = data[list].filter((x) => x.id !== id);
+  writeLocal(data);
+  return data[list];
+}
+export const readEntries = () => readLocal();
+
 // Backup / restauração / apagar tudo (direito de eliminação da LGPD, sem depender de ninguém)
 export const exportData = () => JSON.stringify({ app: "vence", version: 2, ...readLocal() }, null, 2);
 
@@ -80,7 +96,7 @@ export function importData(text) {
   const d = JSON.parse(text);
   if (d.app !== "vence" || !Array.isArray(d.warranties) || !Array.isArray(d.subs) || !Array.isArray(d.prazos))
     throw new Error("Arquivo de backup inválido.");
-  writeLocal({ warranties: d.warranties, subs: d.subs, prazos: d.prazos });
+  writeLocal({ warranties: d.warranties, subs: d.subs, prazos: d.prazos, money: Array.isArray(d.money) ? d.money : [], tasks: Array.isArray(d.tasks) ? d.tasks : [] });
 }
 
 export const clearAll = () => localStorage.removeItem(STORAGE_KEY);

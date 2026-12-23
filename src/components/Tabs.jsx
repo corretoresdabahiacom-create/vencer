@@ -12,18 +12,19 @@ export const TABS = [
 export default function Tabs({ active, onChange, onSettings }) {
   return (
     <>
+      <div className="nav-shade md:hidden" aria-hidden="true" />
       <nav
-        className="md:hidden fixed left-3 right-3 z-40 glass glass-strong rounded-[1.75rem] px-2 py-2 flex"
-        style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
+        className="md:hidden fixed left-3 right-3 z-40 glass glass-strong rounded-[1.75rem] px-1.5 py-2 flex"
+        style={{ bottom: "var(--nav-gap)" }}
         aria-label="Navegação"
       >
         {TABS.map(({ id, label, kind, also }) => {
           const on = active === id || also?.includes(active);
           return (
             <button key={id} onClick={() => onChange(id)} aria-current={on ? "page" : undefined}
-              className={`flex-1 flex flex-col items-center gap-1 py-1.5 rounded-2xl transition-all duration-300 ${on ? "bg-accent/15 -translate-y-1" : "opacity-70"}`}>
-              <Icon3D kind={kind} size={on ? 34 : 28} tilt />
-              <span className={`text-[11px] ${on ? "font-semibold" : "text-muted"}`}>{label}</span>
+              className={`flex-1 flex flex-col items-center gap-1 py-1.5 rounded-2xl transition-all duration-300 ${on ? "bg-accent/15 -translate-y-1" : "opacity-80"}`}>
+              <Icon3D kind={kind} size={on ? 40 : 34} tilt />
+              <span className={`text-[clamp(11px,3.3vw,14px)] leading-tight ${on ? "font-semibold" : "text-muted"}`}>{label}</span>
             </button>
           );
         })}

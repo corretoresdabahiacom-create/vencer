@@ -7,9 +7,9 @@ export default function Login({ cloud, theme, onGuest, onTerms }) {
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4">
       <div className="glass glass-strong sheet rounded-[2rem] w-full max-w-md p-6">
-        <div className="flex justify-end"><ThemeToggle theme={theme} /></div>
-        <div className="flex flex-col items-center text-center mb-5">
-          <Logo size={88} />
+        <div className="absolute top-5 right-5 z-10"><ThemeToggle theme={theme} /></div>
+        <div className="flex flex-col items-center text-center mb-3">
+          <Logo size={72} />
           <h1 className="text-3xl font-bold mt-3">Vence</h1>
           <p className="text-muted">Entre para guardar uma cópia dos seus itens.</p>
         </div>

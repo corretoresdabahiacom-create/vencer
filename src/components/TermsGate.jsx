@@ -52,7 +52,7 @@ export default function TermsGate({ onAccept }) {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-3 sm:p-6">
-      <div className="glass glass-strong rounded-[2rem] w-full max-w-lg flex flex-col sheet" style={{ height: "min(46rem, 94vh)" }}>
+      <div className="glass glass-strong rounded-[2rem] w-full max-w-lg flex flex-col sheet fit-screen" style={{ height: "46rem" }}>
         <div className="px-6 pt-7 pb-4 shrink-0 flex items-center gap-3">
           <Logo size={48} />
           <div>

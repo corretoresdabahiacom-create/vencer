@@ -11,8 +11,8 @@ export default function Modal({ children, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="glass glass-strong sheet w-full sm:w-[28rem] rounded-t-[2rem] sm:rounded-[2rem] p-6 max-h-[92vh] overflow-y-auto"
-        style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
+        className="glass glass-strong sheet w-full sm:w-[28rem] rounded-t-[2rem] sm:rounded-[2rem] p-6 fit-screen overflow-y-auto"
+        style={{ paddingBottom: "max(1.5rem, var(--sab))" }}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

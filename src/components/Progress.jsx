@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { brl0 } from "../utils/brl.js";
 import { EyeToggle } from "./Toggles.jsx";
 import { Check, Share2, ShieldCheck } from "lucide-react";
@@ -15,6 +16,7 @@ function Quest({ done, text }) {
 }
 
 export function ProgressHero({ p, score, canCheck, today, onCheck, onShare }) {
+  const [play, setPlay] = useState(0);
   const lvl = levelOf(p.xp), lo = levelFloor(lvl), hi = levelFloor(lvl + 1);
   const done = p.lastCheck === today, d = p.daily.date === today ? p.daily.done : {};
   const tone = score >= 80 ? "safe" : score >= 50 ? "warn" : "urgent";
@@ -32,13 +34,13 @@ export function ProgressHero({ p, score, canCheck, today, onCheck, onShare }) {
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center mb-4">
-        <div className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
+        <div data-press className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
           <Icon3D kind="chama" size={34} /><p className="text-xl font-bold leading-none">{p.streak}</p><p className="text-xs text-muted">dias seguidos</p>
         </div>
-        <div className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
-          <Ring fraction={score / 100} tone={tone} size={40}><span className="text-xs font-bold">{score}</span></Ring><p className="text-xs text-muted">saúde do Vence</p>
+        <div data-press onPointerDown={() => setPlay((x) => x + 1)} className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
+          <Ring play={play} fraction={score / 100} tone={tone} size={40}><span className="text-xs font-bold">{score}</span></Ring><p className="text-xs text-muted">saúde do Vence</p>
         </div>
-        <div className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
+        <div data-press className="rounded-2xl bg-[var(--field)] border border-[var(--glass-border)] py-3 flex flex-col items-center gap-1">
           <Icon3D kind="selo" size={34} /><EyeToggle /><p className="text-base font-bold leading-tight">{brl0(p.saved)}</p><p className="text-xs text-muted">poupados/ano</p>
         </div>
       </div>

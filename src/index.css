@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  /* Áreas do relógio/câmera e da barra de gestos (o Capacitor informa por variável; o iPhone por env) */
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --nav-gap: max(10px, calc(var(--sab) - 16px));
   --text: 28 25 45; --muted: 96 98 125;
   --accent: 91 108 255; --safe: 34 197 139; --warn: 245 165 36; --urgent: 255 92 108;
   --glass: rgba(255,255,255,.52); --glass-strong: rgba(255,255,255,.78);
@@ -25,7 +29,7 @@ body {
   color: rgb(var(--text));
   background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
   min-height: 100vh;
-  padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);
+  padding: var(--sat) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);
   transition: background .4s, color .3s;
 }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -112,9 +116,16 @@ input[type="date"].input, input[type="time"].input { -webkit-appearance: none; a
 .theme-toggle svg { overflow: visible; transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
 .theme-toggle .orb, .theme-toggle .cut, .theme-toggle .rays { transition: all .5s cubic-bezier(.3,1.4,.5,1); transform-origin: 12px 12px; }
 .theme-toggle .rays { animation: theme-spin 14s linear infinite; }
-.theme-toggle.is-dark svg { transform: rotate(-30deg); }
+.theme-toggle.is-dark svg { transform: rotate(360deg); }
 .theme-toggle.is-dark .orb { transform: scale(1.7); }
 .theme-toggle.is-dark .cut { transform: translate(-10px, 7px); }
 .theme-toggle.is-dark .rays { opacity: 0; }
 @keyframes theme-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .theme-toggle * { animation: none !important; transition: none !important; } }
+
+/* Telas cheias descontam a área do relógio; sem isso o conteúdo passava da tela e subia */
+.min-h-screen { min-height: calc(100dvh - var(--sat)); }
+.fit-screen { max-height: calc(100dvh - var(--sat) - 1.5rem); }
+/* Nada aparece atrás do relógio nem embaixo do rodapé ao rolar */
+.top-shade { position: fixed; inset: 0 0 auto; height: var(--sat); z-index: 45; background: linear-gradient(var(--bg1) 70%, transparent); pointer-events: none; }
+.nav-shade { position: fixed; inset: auto 0 0; height: calc(var(--nav-gap) + 4.5rem); z-index: 30; pointer-events: none; background: linear-gradient(transparent, var(--bg2) 60%); }

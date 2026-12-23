@@ -99,7 +99,7 @@ export default function App() {
   // Brilho do vidro acompanha o dedo/mouse
   useEffect(() => {
     const move = (e) => {
-      const btn = e.type === "pointerdown" && e.target.closest?.("button, label.btn-ghost");
+      const btn = e.type === "pointerdown" && e.target.closest?.("button, a, label.btn-ghost, [data-press]");
       if (btn) { btn.classList.remove("tap"); void btn.offsetWidth; btn.classList.add("tap"); }
       const g = e.target.closest?.(".glass");
       if (!g) return;
@@ -240,7 +240,7 @@ export default function App() {
   return (
     <div className="min-h-screen md:pl-[16.5rem]">
       <Blobs />
-      <main className="w-full max-w-md md:max-w-3xl mx-auto px-4 sm:px-5 md:px-8 pt-6 md:pt-9 pb-40 md:pb-16">
+      <main className="w-full max-w-md md:max-w-3xl mx-auto px-4 sm:px-5 md:px-8 pt-8 md:pt-9 md:!pb-16" style={{ paddingBottom: `calc(var(--nav-gap) + ${canAdd ? 10 : 6}rem)` }}>
         <header className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3 min-w-0">
             <span className="md:hidden"><Logo /></span>
@@ -344,7 +344,7 @@ export default function App() {
 
       {canAdd && (
         <button onClick={() => setShowForm(true)} className="btn-primary fixed z-40 right-5 md:right-10 !rounded-full !pl-4 !pr-5"
-          style={{ bottom: "calc(98px + env(safe-area-inset-bottom, 0px))" }}>
+          style={{ bottom: "calc(var(--nav-gap) + 5.75rem)" }}>
           <Plus size={22} /> Adicionar
         </button>
       )}
@@ -399,6 +399,7 @@ export default function App() {
 function Blobs() {
   return (
     <div aria-hidden="true">
+      <div className="top-shade" />
       <div className="blob b1" /><div className="blob b2" /><div className="blob b3" />
     </div>
   );

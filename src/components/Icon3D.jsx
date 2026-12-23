@@ -22,7 +22,7 @@ export default function Icon3D({ kind, size = 44, className = "" }) {
   const ref = useRef(null);
   const { Icon, c1, c2 } = KINDS[kind];
   useEffect(() => {
-    const host = ref.current?.closest("button, label") || ref.current;
+    const host = ref.current?.closest("button, label, [data-press]") || ref.current;
     // Reinicia a animação sem recriar o elemento: recriar no meio do toque fazia o clique se perder.
     const press = () => { const el = ref.current; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); };
     host.addEventListener("pointerdown", press);

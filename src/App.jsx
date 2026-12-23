@@ -31,6 +31,12 @@ import QuickAdd from "./components/QuickAdd.jsx";
 import { brl, typed, isHidden } from "./utils/brl.js";
 import { EyeToggle, ThemeToggle, useHidden } from "./components/Toggles.jsx";
 import Login from "./components/Login.jsx";
+import Family from "./components/Family.jsx";
+import { LockScreen } from "./components/Pin.jsx";
+import { hasPin, removePin } from "./utils/pin.js";
+import { warrantyKit } from "./utils/warrantyKit.js";
+import { captureInvite, dropInvite } from "./social/familyApi.js";
+import { clearAll } from "./api/client.js";
 import Tasks, { TaskForm, TaskRow } from "./components/Tasks.jsx";
 import Money, { MoneyForm } from "./components/Money.jsx";
 import { readEntries, saveEntry, removeEntry } from "./api/client.js";
@@ -65,12 +71,23 @@ function MonthlyCard({ total }) {
 
 export default function App() {
   const theme = useTheme();
+  const [locked, setLocked] = useState(hasPin);
+  // Volta a pedir o PIN se o app ficar mais de 1 minuto em segundo plano.
+  useEffect(() => {
+    let left = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") left = Date.now();
+      else if (left && hasPin() && Date.now() - left > 60000) setLocked(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   const hidden = useHidden(); // redesenha a tela quando o olhinho muda
   const [entered, setEntered] = useState(() => !!localStorage.getItem(GUEST_KEY));
   const [tab, setTab] = useState("painel");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null); // { kind, item }
-  const [modal, setModal] = useState(null); // "settings" | "terms" | null
+  const [modal, setModal] = useState(() => (captureInvite() ? "family" : null)); // "settings" | "terms" | "family" | null
   const [termsAccepted, setTermsAccepted] = useState(null);
 
   useEffect(() => {
@@ -157,11 +174,18 @@ export default function App() {
 
   if (termsAccepted === null) return null;
   if (!termsAccepted) return <><Blobs /><TermsGate onAccept={acceptTerms} /></>;
-  if (!entered) return (
+  // Sem o PIN, a única saída é apagar tudo deste aparelho.
+  async function forgotPin() {
+    if (!confirm("Apagar TODOS os itens deste aparelho e o PIN? A cópia na nuvem, se houver, continua.")) return;
+    try { if (localStorage.getItem("vence-cloud")) await cloud.logout(); } catch { return alert("Sem internet para sair da conta. Tente de novo."); }
+    cloud.forget(); removePin(); clearAll(); dropInvite(); localStorage.removeItem(GUEST_KEY); location.reload();
+  }
+  if (locked) return <><Blobs /><LockScreen onOpen={() => setLocked(false)} onForgot={forgotPin} /></>;
+  // Quem chega por convite cria a conta na própria tela da família.
+  if (!entered && modal !== "family" && modal !== "terms") return (
     <>
       <Blobs />
       <Login cloud={cloud} theme={theme} onGuest={enter} onTerms={() => setModal("terms")} />
-      {modal === "terms" && <Modal onClose={() => setModal(null)}><h2 className="font-bold text-xl mb-4">Termos e Condições</h2><TermsContent /><button onClick={() => setModal(null)} className="btn-primary w-full text-lg mt-5">Fechar</button></Modal>}
     </>
   );
 
@@ -246,6 +270,7 @@ export default function App() {
               <p className="text-base mb-4"><b>O Vence lembra você antes de perder dinheiro ou prazo.</b> Anote contas, tarefas, assinaturas e garantias; ele mostra o que fazer hoje.</p>
               <QuickAdd onSave={quickSave} />
               <Summary onGo={setTab} rows={summary} />
+              <button onClick={() => setModal("family")} className="glass rounded-3xl p-4 mb-4 w-full text-left"><b>Modo família</b><span className="block text-sm text-muted">Divida tarefas e contas com quem você convidar.</span></button>
               <DayCard calm={pr.state.calm} done={pr.state.daily.date === today && !!pr.state.daily.done.desafio} onDone={() => act("desafio")} />
               {todo.length > 0 && (
                 <section className="glass rounded-3xl p-5 mb-4">
@@ -267,7 +292,8 @@ export default function App() {
           {tab === "tarefas" && <Tasks tasks={extra.tasks} onToggle={toggleTask} onDelete={(id) => drop("tasks", id)}
             onEdit={(item) => setEditing({ kind: "tarefa", item })} onCalendar={(t) => agenda({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date })} />}
           {tab === "dinheiro" && <Money entries={extra.money} accounts={extra.accounts} onPay={(e) => saveList("money")(e)}
-            onAccount={saveList("accounts")} onDeleteAccount={(id) => drop("accounts", id)} subsMonthly={d.monthlyTotal} onDelete={(id) => drop("money", id)} onEdit={(item) => setEditing({ kind: "lancamento", item })} />}
+            onAccount={saveList("accounts")} onDeleteAccount={(id) => drop("accounts", id)} subsMonthly={d.monthlyTotal}
+            due={[...d.warrantyItems, ...d.prazoItems].map((i) => ({ key: `${i.kind}-${i.id}`, name: i.name, date: i.expiryDate || i.dataVencimento }))} onDelete={(id) => drop("money", id)} onEdit={(item) => setEditing({ kind: "lancamento", item })} />}
 
           {tab === "assinaturas" && d.subItems.length > 0 && <MonthlyCard total={d.monthlyTotal} />}
           {tab === "assinaturas" && (
@@ -284,6 +310,7 @@ export default function App() {
               ) : d.warrantyItems.map((w, i) => (
                 <Card key={w.id} index={i} item={{ ...w, status: statusFor(w.daysLeft) }}
                   subtitle={`Vence em ${new Date(w.expiryDate + "T00:00:00").toLocaleDateString("pt-BR")}${w.value ? ` · ${typed(w.value)}` : ""}`} money={!!w.value}
+                  onKit={() => warrantyKit(w).catch(() => toast({ icon: "alerta", text: "Não consegui montar o kit." }))}
                   onEdit={() => setEditing({ kind: "garantia", item: w })} onCalendar={() => agenda(w)} onDelete={() => d.removeItem("garantia", w.id)} />
               )))}
 
@@ -349,6 +376,12 @@ export default function App() {
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>
           <SettingsModal onLogout={leave} cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
+        </Modal>
+      )}
+
+      {modal === "family" && (
+        <Modal onClose={() => setModal(null)}>
+          <Family cloud={cloud} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
         </Modal>
       )}
 

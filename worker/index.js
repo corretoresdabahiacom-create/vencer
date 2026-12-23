@@ -1,3 +1,5 @@
+import { family } from "./family.js";
+import { verify } from "./token.js";
 // API social do Vence (opt-in): só apelido, XP e sequência. Nunca recebe garantias, assinaturas, valores ou fotos.
 // shortcut: XP vem do aparelho (dá para forjar); serve para ranking entre amigos, não para prêmios. Se houver prêmio, validar no servidor.
 
@@ -75,7 +77,7 @@ async function handle(req, env, path) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
   // Criar jogador e adicionar por código: limite por IP contra spam e tentativa de adivinhar código.
-  if (path !== "/api/sync" && env.LIMITER) {
+  if (["/api/join", "/api/add", "/api/family/join", "/api/family/preview", "/api/family/create", "/api/family/invite"].includes(path) && env.LIMITER) {
     const { success } = await env.LIMITER.limit({ key: req.headers.get("cf-connecting-ip") || "?" });
     if (!success) return json({ error: "Muitas tentativas. Espere um minuto." }, 429);
   }
@@ -84,7 +86,13 @@ async function handle(req, env, path) {
   let body;
   try { body = JSON.parse(text); } catch { body = null; }
   if (!body || typeof body !== "object") return json({ error: "Pedido inválido." }, 400);
-  try { return await route(path, body, env); }
+  try {
+    if (!path.startsWith("/api/family/")) return await route(path, body, env);
+    const user = await verify(body.idToken);
+    if (!user) return json({ error: "Entre na sua conta de novo." }, 401);
+    const r = await family(path.slice("/api/family/".length), body, env.DB, user);
+    return json(r.body, r.status);
+  }
   catch { return json({ error: "Erro no servidor. Tente de novo." }, 500); }
 }
 

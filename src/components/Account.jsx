@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Field from "./Field.jsx";
 import { explain } from "../cloud/useCloud.js";
+import { familyCall } from "../social/familyApi.js";
 
 export default function Account({ cloud, onTerms, onLogout, startOpen = false }) {
   const [open, setOpen] = useState(startOpen);
@@ -25,8 +26,8 @@ export default function Account({ cloud, onTerms, onLogout, startOpen = false })
             <button onClick={() => setDeleting(!deleting)} className="btn-ghost text-urgent">Excluir minha conta</button>
           </div>
           {deleting && (
-            <form onSubmit={run(async (m) => { await m.deleteAccount(pass); cloud.forget(); }, "Conta excluída. Os itens continuam neste aparelho.")}>
-              <Field label="Digite sua senha para confirmar"><input type="password" autoComplete="current-password" className="input" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
+            <form onSubmit={run(async (m) => { await m.checkPassword(pass); await familyCall(cloud, "leave").catch((e) => { if (!/não participa/.test(e.message)) throw e; }); await m.deleteAccount(pass); cloud.forget(); }, "Conta excluída. Os itens continuam neste aparelho.")}>
+              <Field label="Digite sua senha para confirmar (família criada por você também é apagada)"><input type="password" autoComplete="current-password" className="input" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
               <button type="submit" className="btn-ghost text-urgent">Excluir conta e cópia na nuvem</button>
             </form>
           )}

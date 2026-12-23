@@ -8,7 +8,7 @@
 // a natureza exata do serviço prestado.
 // ─────────────────────────────────────────────────────────────────
 
-export const TERMS_VERSION = "2.3";
+export const TERMS_VERSION = "2.4";
 export const TERMS_UPDATED_AT = "2026-12-23";
 
 export const TERMS_SECTIONS = [
@@ -47,6 +47,8 @@ Finalidade: calcular vencimentos e exibir alertas no próprio aparelho. Não há
 Ranking com amigos (opcional): somente se você ativar, enviamos ao nosso servidor o apelido que você escolher, seu XP e sua sequência de dias, junto com um código de convite. Nada sobre suas garantias, assinaturas, prazos, valores ou fotos é enviado. Quem tiver seu código pode entrar no seu ranking sem pedir sua aprovação; pessoas que usam seu código ou que você adiciona veem esse apelido, XP e sequência. Você pode sair a qualquer momento no próprio ranking ("Sair e apagar meus dados do ranking"), e tudo isso é apagado do servidor. Não escolha como apelido seu nome completo nem dados pessoais.
 
 Seus direitos: você controla seus dados. Em Ajustes é possível exportar uma cópia (backup), restaurá-la e apagar tudo a qualquer momento. Desinstalar o Aplicativo ou limpar os dados do navegador também apaga as informações, salvo a cópia na nuvem de quem tem conta.
+
+Modo família (opcional): o que você anota dentro da Família (tarefas, contas, valores, datas e seu nome) fica no nosso servidor (Cloudflare) e é visto pelos membros conforme as permissões definidas por quem criou a família. Essa pessoa vê o nome e o e-mail de cada membro e pode suspender, bloquear, remover ou limitar o acesso. Seus itens pessoais não são compartilhados. Excluir a família apaga a lista e os acessos; sair apaga sua participação, mas o que você adicionou continua na lista até a família apagar. Envie convites apenas a pessoas maiores de 18 anos.
 
 Planos pagos: se houver plano pago, a cobrança é feita pela App Store ou pelo Google Play. A Empresa não recebe nem armazena dados de cartão.
 

@@ -4,6 +4,7 @@ import Actions from "./Actions.jsx";
 import Field from "./Field.jsx";
 import { brl } from "../utils/brl.js";
 import { EyeToggle } from "./Toggles.jsx";
+import Closing from "./Closing.jsx";
 import { toNumber } from "../utils/dates.js";
 import { todayIso } from "../utils/quick.js";
 import { inMonth, totals, toCsv, isPaid, setPaid, dateIn, accountBalance } from "../utils/money.js";
@@ -82,7 +83,7 @@ function Accounts({ accounts, entries, onSave, onDelete }) {
   );
 }
 
-export default function Money({ entries, accounts, subsMonthly, onEdit, onDelete, onPay, onAccount, onDeleteAccount }) {
+export default function Money({ entries, accounts, subsMonthly, due = [], onEdit, onDelete, onPay, onAccount, onDeleteAccount }) {
   const [shift, setShift] = useState(0), [q, setQ] = useState("");
   const base = new Date(), d = new Date(base.getFullYear(), base.getMonth() + shift, 1);
   const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -117,6 +118,7 @@ export default function Money({ entries, accounts, subsMonthly, onEdit, onDelete
           </div>
         ))}
       </div>
+      <Closing key={month} month={month} label={d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })} totals={t} entries={all} due={due} />
       <Accounts accounts={accounts} entries={entries} onSave={onAccount} onDelete={onDeleteAccount} />
       {all.length > 0 && <input className="input" type="search" aria-label="Buscar lançamento" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />}
       {!list.length && <p className="text-sm text-muted text-center py-4">{all.length ? "Nada encontrado." : "Nada anotado neste mês. Toque em Adicionar."}</p>}

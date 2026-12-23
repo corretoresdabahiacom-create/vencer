@@ -17,6 +17,7 @@ const app = initializeApp({
 const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence });
 const db = getFirestore(app);
 
+export const idToken = () => auth.currentUser?.getIdToken();
 export const onUser = (fn) => onAuthStateChanged(auth, fn);
 export const register = (email, pass) => createUserWithEmailAndPassword(auth, email, pass);
 export const login = (email, pass) => signInWithEmailAndPassword(auth, email, pass);
@@ -39,9 +40,10 @@ export async function sync(lastText) {
 }
 
 // Exigência das lojas e da LGPD: apagar conta e cópia na nuvem.
+export const checkPassword = (password) => reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, password));
 export async function deleteAccount(password) {
   const user = auth.currentUser;
-  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  await checkPassword(password);
   await deleteDoc(doc(db, "users", user.uid));
   await deleteUser(user);
 }

@@ -7,7 +7,7 @@ import { EyeToggle } from "./Toggles.jsx";
 
 const TONE_TEXT = { safe: "text-safe bg-safe/15", warn: "text-warn bg-warn/15", urgent: "text-urgent bg-urgent/15" };
 
-export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit, money, index = 0 }) {
+export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit, onKit, money, index = 0 }) {
   const [photo, setPhoto] = useState(false);
   const tone = item.status.tone;
   const [play, setPlay] = useState(0);
@@ -32,6 +32,7 @@ export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit
       <div className="mt-3">
         <span className={`pill ${TONE_TEXT[tone]}`}>{item.status.label}</span>
       </div>
+      {onKit && <button type="button" onClick={onKit} className="btn-ghost mt-3">Kit garantia</button>}
       <Actions onEdit={onEdit} onCalendar={onCalendar} onDelete={onDelete} name={item.name} />
       {photo && (
         <Modal onClose={() => setPhoto(false)}>

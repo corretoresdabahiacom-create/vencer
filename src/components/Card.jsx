@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Trash2, CalendarPlus } from "lucide-react";
+import { Trash2, CalendarPlus, Pencil } from "lucide-react";
 import Modal from "./Modal.jsx";
 import Ring from "./Ring.jsx";
 import Icon3D from "./Icon3D.jsx";
 
 const TONE_TEXT = { safe: "text-safe bg-safe/15", warn: "text-warn bg-warn/15", urgent: "text-urgent bg-urgent/15" };
 
-export default function Card({ item, subtitle, tag, onDelete, onCalendar, index = 0 }) {
+export default function Card({ item, subtitle, tag, onDelete, onCalendar, onEdit, index = 0 }) {
   const [photo, setPhoto] = useState(false);
   const tone = item.status.tone;
   const [play, setPlay] = useState(0);
@@ -26,6 +26,9 @@ export default function Card({ item, subtitle, tag, onDelete, onCalendar, index 
             <img src={item.photo} alt="" className="w-full h-full object-cover" />
           </button>
         )}
+        <button onClick={onEdit} aria-label="Editar" title="Editar" className="shrink-0 p-2.5 rounded-full text-muted hover:text-accent hover:bg-accent/10 active:scale-90 transition">
+          <Pencil size={20} />
+        </button>
         <button onClick={onCalendar} aria-label="Adicionar à agenda do celular" title="Adicionar à agenda" className="shrink-0 p-2.5 rounded-full text-muted hover:text-accent hover:bg-accent/10 active:scale-90 transition">
           <CalendarPlus size={20} />
         </button>

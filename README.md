@@ -30,6 +30,13 @@ npm run build      # gera dist/ (publicar em qualquer hospedagem estática)
 - **Modo calmo** (Ajustes) desliga toda a gamificação. Mantido de propósito: a proposta europeia de Digital Fairness Act mira streaks e design viciante
 - Autoteste da lógica: `node scripts/check-progress.mjs`
 
+## Servidor (só o ranking, opcional)
+
+- `worker/index.js`: Cloudflare Worker com banco D1 `vencer-social`. Recebe só apelido, XP e sequência. Rotas: `/api/join`, `/api/add`, `/api/sync`, `/api/leave`.
+- O resto do app continua 100% no aparelho. Esquema do banco em `worker/schema.sql`.
+- Teste local: `npx wrangler d1 execute vencer-social --local --file worker/schema.sql` e `npx wrangler dev --local`.
+- Teste em aparelho real: ver `TESTE-APARELHO.md`.
+
 ## Estrutura
 
 ```

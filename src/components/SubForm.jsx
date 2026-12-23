@@ -6,11 +6,11 @@ import Disclaimer from "./Disclaimer.jsx";
 const inputClass = "input";
 const QUICK = ["Netflix", "Spotify", "Disney+", "Prime Video", "YouTube Premium", "Max", "Globoplay", "iCloud", "Academia"];
 
-export default function SubForm({ onSubmit, onClose }) {
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [nextCharge, setNextCharge] = useState(new Date().toISOString().slice(0, 10));
-  const [frequency, setFrequency] = useState("mensal");
+export default function SubForm({ onSubmit, onClose, initial }) {
+  const [name, setName] = useState(initial?.name || "");
+  const [amount, setAmount] = useState(initial?.amount || "");
+  const [nextCharge, setNextCharge] = useState(initial?.nextCharge || new Date().toISOString().slice(0, 10));
+  const [frequency, setFrequency] = useState(initial?.frequency || "mensal");
 
   return (
     <form
@@ -21,7 +21,7 @@ export default function SubForm({ onSubmit, onClose }) {
       }}
     >
       <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-xl">Nova assinatura</h2>
+        <h2 className="font-semibold text-xl">{initial ? "Editar assinatura" : "Nova assinatura"}</h2>
         <button type="button" onClick={onClose} className="text-muted p-2 -m-2 rounded-full active:scale-90 transition" aria-label="Fechar">
           <X size={22} />
         </button>
@@ -45,7 +45,7 @@ export default function SubForm({ onSubmit, onClose }) {
         </select>
       </Field>
       <button type="submit" className="btn-primary w-full text-lg mt-2">
-        Salvar assinatura
+        {initial ? "Salvar alterações" : "Salvar assinatura"}
       </button>
       <Disclaimer className="mt-4" />
     </form>

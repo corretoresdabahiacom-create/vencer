@@ -37,6 +37,17 @@ export async function deleteItem(kind, id) {
   writeLocal(data);
 }
 
+// Edita um item; se a data de vencimento mudou, os avisos "Ciente" voltam a valer.
+export async function updateItem(kind, id, patch) {
+  const data = readLocal(), list = data[LIST_KEY[kind]], i = list.findIndex((x) => x.id === id);
+  if (i < 0) throw new Error("Item não encontrado.");
+  const dateKey = { garantia: "expiryDate", assinatura: "nextCharge", prazo: "dataVencimento" }[kind];
+  const old = list[i];
+  list[i] = { ...old, ...patch, ...(patch[dateKey] !== undefined && patch[dateKey] !== old[dateKey] && { ack: defaultAck() }) };
+  writeLocal(data);
+  return list[i];
+}
+
 export async function ackCheckpoint(kind, id, checkpointKey) {
   const data = readLocal();
   const item = data[LIST_KEY[kind]].find((i) => i.id === id);

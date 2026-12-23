@@ -15,12 +15,12 @@ const CATEGORIAS = [
   "Outro",
 ];
 
-export default function PrazoForm({ onSubmit, onClose }) {
-  const [nome, setNome] = useState("");
-  const [categoria, setCategoria] = useState(CATEGORIAS[0]);
-  const [dataVencimento, setDataVencimento] = useState(new Date().toISOString().slice(0, 10));
-  const [recorrencia, setRecorrencia] = useState("anual");
-  const [notas, setNotas] = useState("");
+export default function PrazoForm({ onSubmit, onClose, initial }) {
+  const [nome, setNome] = useState(initial?.name || "");
+  const [categoria, setCategoria] = useState(initial?.categoria || CATEGORIAS[0]);
+  const [dataVencimento, setDataVencimento] = useState(initial?.dataVencimento || new Date().toISOString().slice(0, 10));
+  const [recorrencia, setRecorrencia] = useState(initial?.recorrencia || "anual");
+  const [notas, setNotas] = useState(initial?.notas || "");
 
   return (
     <form
@@ -31,7 +31,7 @@ export default function PrazoForm({ onSubmit, onClose }) {
       }}
     >
       <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-xl">Novo prazo</h2>
+        <h2 className="font-semibold text-xl">{initial ? "Editar prazo" : "Novo prazo"}</h2>
         <button type="button" onClick={onClose} className="text-muted p-2 -m-2 rounded-full active:scale-90 transition" aria-label="Fechar">
           <X size={22} />
         </button>
@@ -67,7 +67,7 @@ export default function PrazoForm({ onSubmit, onClose }) {
         <input className={inputClass} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Ex: apólice nº 123" />
       </Field>
       <button type="submit" className="btn-primary w-full text-lg mt-2">
-        Salvar prazo
+        {initial ? "Salvar alterações" : "Salvar prazo"}
       </button>
       <Disclaimer className="mt-4" />
     </form>

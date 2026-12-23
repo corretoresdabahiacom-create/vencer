@@ -5,6 +5,8 @@ import { useNotifications } from "./hooks/useNotifications.js";
 import { useTheme } from "./theme/useTheme.js";
 import { useCountUp } from "./hooks/useCountUp.js";
 import { statusFor, toNumber } from "./utils/dates.js";
+import { isNative, ensurePermission, syncNative } from "./native/notify.js";
+import { useSocial } from "./social/useSocial.js";
 import { useProgress } from "./gamification/useProgress.js";
 import { levelOf, levelName } from "./gamification/progress.js";
 import { Confetti, Toasts, burst } from "./components/Celebrate.jsx";
@@ -50,6 +52,7 @@ export default function App() {
   const theme = useTheme();
   const [tab, setTab] = useState("painel");
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null); // { kind, item }
   const [modal, setModal] = useState(null); // "settings" | "terms" | null
   const [termsAccepted, setTermsAccepted] = useState(null);
 
@@ -77,6 +80,12 @@ export default function App() {
 
   const d = useVenceData();
   const pr = useProgress();
+  const social = useSocial(pr.state);
+  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack]));
+  useEffect(() => {
+    if (!isNative || !d.loaded) return;
+    ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems])).catch(() => {});
+  }, [nativeSig, d.loaded]);
   const [toasts, setToasts] = useState([]);
   const today = new Date().toISOString().slice(0, 10);
   const total = d.warrantyItems.length + d.subItems.length + d.prazoItems.length;
@@ -114,10 +123,14 @@ export default function App() {
   if (!termsAccepted) return <><Blobs /><TermsGate onAccept={acceptTerms} /></>;
 
   const canAdd = tab !== "painel";
-  const closeForm = () => setShowForm(false);
+  const closeForm = () => { setShowForm(false); setEditing(null); };
   const submit = (fn) => async (form) => {
     try { await fn(form); act("add", { items: total + 1 }); closeForm(); }
     catch { toast({ icon: "alerta", text: "Sem espaço no aparelho. Tente sem a foto." }); }
+  };
+  const saveEdit = async (form) => {
+    try { await d.updateItem(editing.kind, editing.item.id, form); closeForm(); toast({ icon: "selo", text: "Alterações salvas." }); }
+    catch { toast({ icon: "alerta", text: "Não foi possível salvar. Tente sem a foto." }); }
   };
   const ack = (kind, id, key) => { d.ackCheckpoint(kind, id, key); act("ack"); };
   const resolve = (kind, id) => { d.resolveItem(kind, id); act("resolve"); };
@@ -166,7 +179,7 @@ export default function App() {
           {tab === "painel" && (
             <Dashboard warrantyItems={d.warrantyItems} subItems={d.subItems} prazoItems={d.prazoItems}
               monthlyTotal={d.monthlyTotal} onGo={setTab} onDemo={loadDemo}
-              progress={pr.state} hero={{ score, canCheck: d.activeAlerts.length === 0, today, onCheck: () => act("check"), onShare: share }} />
+              progress={pr.state} social={social} hero={{ score, canCheck: d.activeAlerts.length === 0, today, onCheck: () => act("check"), onShare: share }} />
           )}
 
           {tab === "assinaturas" && d.subItems.length > 0 && <MonthlyCard total={d.monthlyTotal} />}
@@ -184,7 +197,7 @@ export default function App() {
               ) : d.warrantyItems.map((w, i) => (
                 <Card key={w.id} index={i} item={{ ...w, status: statusFor(w.daysLeft) }}
                   subtitle={`Vence em ${new Date(w.expiryDate + "T00:00:00").toLocaleDateString("pt-BR")}${w.value ? ` · R$ ${w.value}` : ""}`}
-                  onCalendar={() => agenda(w)} onDelete={() => d.removeItem("garantia", w.id)} />
+                  onEdit={() => setEditing({ kind: "garantia", item: w })} onCalendar={() => agenda(w)} onDelete={() => d.removeItem("garantia", w.id)} />
               )))}
 
             {tab === "assinaturas" &&
@@ -194,7 +207,7 @@ export default function App() {
                 <Card key={s.id} index={i} item={{ ...s, status: statusFor(s.daysLeft) }}
                   tag={s.confirmacoes > 0 ? `confirmado ${s.confirmacoes}x` : null}
                   subtitle={`R$ ${s.amount} · próxima cobrança ${new Date(s.nextCharge + "T00:00:00").toLocaleDateString("pt-BR")}`}
-                  onCalendar={() => agenda(s)} onDelete={() => d.removeItem("assinatura", s.id)} />
+                  onEdit={() => setEditing({ kind: "assinatura", item: s })} onCalendar={() => agenda(s)} onDelete={() => d.removeItem("assinatura", s.id)} />
               )))}
 
             {tab === "prazos" &&
@@ -203,7 +216,7 @@ export default function App() {
               ) : d.prazoItems.map((p, i) => (
                 <Card key={p.id} index={i} item={{ ...p, status: statusFor(p.daysLeft) }} tag={p.categoria}
                   subtitle={`Vence em ${new Date(p.dataVencimento + "T00:00:00").toLocaleDateString("pt-BR")}${p.notas ? ` · ${p.notas}` : ""}`}
-                  onCalendar={() => agenda(p)} onDelete={() => d.removeItem("prazo", p.id)} />
+                  onEdit={() => setEditing({ kind: "prazo", item: p })} onCalendar={() => agenda(p)} onDelete={() => d.removeItem("prazo", p.id)} />
               )))}
           </div>
         </div>
@@ -225,6 +238,14 @@ export default function App() {
       <Confetti />
       <Toasts items={toasts} />
       <Tabs active={tab} onChange={setTab} onSettings={() => setModal("settings")} />
+
+      {editing && (
+        <Modal onClose={closeForm}>
+          {editing.kind === "garantia" && <WarrantyForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
+          {editing.kind === "assinatura" && <SubForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
+          {editing.kind === "prazo" && <PrazoForm initial={editing.item} onSubmit={saveEdit} onClose={closeForm} />}
+        </Modal>
+      )}
 
       {showForm && (
         <Modal onClose={closeForm}>

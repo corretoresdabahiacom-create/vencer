@@ -4,6 +4,7 @@ import Icon3D, { KINDS } from "./Icon3D.jsx";
 import EmptyState from "./EmptyState.jsx";
 import InstallBanner from "./InstallBanner.jsx";
 import { ProgressHero, BadgesGrid } from "./Progress.jsx";
+import Friends from "./Friends.jsx";
 import { useCountUp } from "../hooks/useCountUp.js";
 import { statusFor, toNumber } from "../utils/dates.js";
 
@@ -86,7 +87,7 @@ function Months({ buckets, sel, onSel }) {
   );
 }
 
-export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, onDemo, progress, hero }) {
+export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, onDemo, progress, hero, social }) {
   const [filter, setFilter] = useState("todos");
   const [month, setMonth] = useState(null);
   const [swept, setSwept] = useState({});
@@ -201,6 +202,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
         {list.length > 8 && <p className="text-xs text-muted mt-2">Mostrando 8 de {list.length}. Abra a aba do tipo para ver todos.</p>}
       </section>
       {!progress.calm && <BadgesGrid p={progress} />}
+      {!progress.calm && social && <Friends s={social} />}
     </div>
   );
 }

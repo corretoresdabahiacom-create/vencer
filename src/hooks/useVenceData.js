@@ -124,6 +124,13 @@ export function useVenceData() {
     setPrazos((prev) => [...prev, item]);
   }
 
+  async function updateItem(kind, id, form) {
+    const patch = kind === "garantia" ? { ...form, expiryDate: addMonths(form.purchaseDate, Number(form.months)) } : form;
+    const item = await api.updateItem(kind, id, patch);
+    const set = kind === "garantia" ? setWarranties : kind === "assinatura" ? setSubs : setPrazos;
+    set((prev) => prev.map((x) => (x.id === id ? item : x)));
+  }
+
   async function removeItem(kind, id) {
     await api.deleteItem(kind, id);
     if (kind === "garantia") setWarranties((prev) => prev.filter((w) => w.id !== id));
@@ -194,6 +201,7 @@ export function useVenceData() {
     addSub,
     addPrazo,
     removeItem,
+    updateItem,
     ackCheckpoint,
     resolveItem,
     touchLastUsed,

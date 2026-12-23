@@ -8,7 +8,7 @@
 // a natureza exata do serviço prestado.
 // ─────────────────────────────────────────────────────────────────
 
-export const TERMS_VERSION = "2.0";
+export const TERMS_VERSION = "2.1";
 export const TERMS_UPDATED_AT = "2026-12-23";
 
 export const TERMS_SECTIONS = [
@@ -36,9 +36,11 @@ O uso do Aplicativo não substitui o acompanhamento direto de contratos, apólic
     title: "4. Proteção de dados pessoais (LGPD)",
     body: `Tratamos dados em conformidade com a Lei nº 13.709/2018 (LGPD).
 
-Onde ficam seus dados: somente no seu aparelho. O Aplicativo não possui cadastro, login nem servidor. Os itens que você digita (nome do produto, serviço ou prazo, datas, valores, observações) não são enviados à Empresa nem a terceiros, e a Empresa não tem acesso a eles.
+Onde ficam seus dados: somente no seu aparelho. O Aplicativo não possui cadastro nem login. Os itens que você digita (nome do produto, serviço ou prazo, datas, valores, observações) não são enviados à Empresa nem a terceiros, e a Empresa não tem acesso a eles.
 
 Finalidade: calcular vencimentos e exibir alertas no próprio aparelho.
+
+Ranking com amigos (opcional): somente se você ativar, enviamos ao nosso servidor o apelido que você escolher, seu XP e sua sequência de dias, junto com um código de convite. Nada sobre suas garantias, assinaturas, prazos, valores ou fotos é enviado. Pessoas que usam seu código ou que você adiciona veem esse apelido, XP e sequência. Você pode sair a qualquer momento no próprio ranking ("Sair e apagar meus dados do ranking"), e tudo isso é apagado do servidor. Não escolha como apelido seu nome completo nem dados pessoais.
 
 Seus direitos: como os dados estão com você, você os controla. Em Ajustes é possível exportar uma cópia (backup), restaurá-la e apagar tudo a qualquer momento. Desinstalar o Aplicativo ou limpar os dados do navegador também apaga as informações, e a Empresa não consegue recuperá-las.
 

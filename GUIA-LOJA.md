@@ -2,7 +2,13 @@
 
 Custos: Google Play US$ 25 (uma vez); Apple Developer US$ 99/ano. Para iOS é preciso um Mac com Xcode.
 
-## 1. Empacotar com Capacitor
+## 0. Já está pronto no repositório
+- Pasta `android/` e `capacitor.config.json` (id `com.vence.app`: troque pelo seu em `capacitor.config.json` e `android/app/build.gradle` antes de publicar).
+- Avisos com o app fechado: `src/native/notify.js` (agenda 24h, 8h e 17h, mais um lembrete 1h depois de cada, até "Ciente"/"Resolvido").
+- APK de teste automático: GitHub > Actions > "APK Android" > Run workflow. Antes, em Settings > Secrets and variables > Actions > Variables, crie `API_BASE` com o endereço do site (ex.: https://vencer.SEU-SUBDOMINIO.workers.dev) para o ranking funcionar dentro do app.
+- iPhone: precisa de um Mac com Xcode. `npm i`, `npm run build`, `npx cap add ios`, `npx cap sync ios`, abrir `ios/App/App.xcworkspace`, escolher seu time (Signing) e rodar no iPhone. Sem Mac, dá para usar um serviço de build na nuvem (ex.: Codemagic).
+
+## 1. Empacotar com Capacitor (referência do que foi feito)
 ```
 npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
 npx cap init Vence com.suaempresa.vence --web-dir=dist

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vence</string>
+    <string name="title_activity_main">Vence</string>
+    <string name="package_name">com.vence.app</string>
+    <string name="custom_url_scheme">com.vence.app</string>
+</resources>

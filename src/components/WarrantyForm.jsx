@@ -21,23 +21,23 @@ function compress(file) {
   });
 }
 
-export default function WarrantyForm({ onSubmit, onClose }) {
-  const [name, setName] = useState("");
-  const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
-  const [months, setMonths] = useState("12");
-  const [value, setValue] = useState("");
-  const [photo, setPhoto] = useState("");
+export default function WarrantyForm({ onSubmit, onClose, initial }) {
+  const [name, setName] = useState(initial?.name || "");
+  const [purchaseDate, setPurchaseDate] = useState(initial?.purchaseDate || new Date().toISOString().slice(0, 10));
+  const [months, setMonths] = useState(String(initial?.months || "12"));
+  const [value, setValue] = useState(initial?.value || "");
+  const [photo, setPhoto] = useState(initial?.photo || "");
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (!name || !purchaseDate) return;
-        onSubmit({ name, purchaseDate, months, value, ...(photo && { photo }) });
+        onSubmit({ name, purchaseDate, months, value, photo });
       }}
     >
       <div className="flex items-center justify-between mb-4">
-        <h2 className="font-semibold text-xl">Nova garantia</h2>
+        <h2 className="font-semibold text-xl">{initial ? "Editar garantia" : "Nova garantia"}</h2>
         <button type="button" onClick={onClose} className="text-muted p-2 -m-2 rounded-full active:scale-90 transition" aria-label="Fechar">
           <X size={22} />
         </button>
@@ -74,7 +74,7 @@ export default function WarrantyForm({ onSubmit, onClose }) {
         )}
       </Field>
       <button type="submit" className="btn-primary w-full text-lg mt-2">
-        Salvar garantia
+        {initial ? "Salvar alterações" : "Salvar garantia"}
       </button>
       <Disclaimer className="mt-4" />
     </form>

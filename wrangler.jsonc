@@ -1,6 +1,15 @@
 {
   "name": "vencer",
+  "main": "worker/index.js",
   "workers_dev": true,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "vencer-social", "database_id": "820648d3-1e2c-4924-836a-26e89796ace3" }
+  ]
 }

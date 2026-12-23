@@ -7,7 +7,7 @@ import Icon3D from "./Icon3D.jsx";
 const MODES = [["light", "Claro", Sun], ["dark", "Noite", Moon], ["auto", "Auto", MonitorSmartphone]];
 const STATUS = [["safe", "Em dia"], ["warn", "Atenção"], ["urgent", "Urgente"]];
 
-export default function SettingsModal({ theme, onClose, onTerms }) {
+export default function SettingsModal({ theme, progress, onClose, onTerms }) {
   const { settings: s, set, reset } = theme;
   const fileRef = useRef(null);
   const [msg, setMsg] = useState("");
@@ -66,6 +66,12 @@ export default function SettingsModal({ theme, onClose, onTerms }) {
         ))}
       </div>
       <button onClick={reset} className="btn-ghost mb-6"><RotateCcw size={15} /> Restaurar cores padrão</button>
+
+      <p className="text-sm font-semibold text-muted mb-2">Motivação</p>
+      <label className="flex items-start gap-3 mb-6 cursor-pointer">
+        <input type="checkbox" checked={progress.state.calm} onChange={(e) => progress.setCalm(e.target.checked)} className="mt-1 accent-[rgb(var(--accent))]" style={{ width: 22, height: 22 }} />
+        <span className="text-sm leading-snug"><b>Modo calmo</b>: esconde sequência, XP, conquistas, confete e mensagens de parabéns. Os lembretes continuam iguais.</span>
+      </label>
 
       <p className="text-sm font-semibold text-muted mb-2">Seus dados (ficam só neste aparelho)</p>
       <div className="flex flex-wrap gap-2 mb-2">

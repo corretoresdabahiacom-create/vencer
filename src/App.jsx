@@ -4,7 +4,12 @@ import { useVenceData } from "./hooks/useVenceData.js";
 import { useNotifications } from "./hooks/useNotifications.js";
 import { useTheme } from "./theme/useTheme.js";
 import { useCountUp } from "./hooks/useCountUp.js";
-import { statusFor } from "./utils/dates.js";
+import { statusFor, toNumber } from "./utils/dates.js";
+import { useProgress } from "./gamification/useProgress.js";
+import { levelOf, levelName } from "./gamification/progress.js";
+import { Confetti, Toasts, burst } from "./components/Celebrate.jsx";
+import { downloadIcs } from "./utils/ics.js";
+import { shareCard } from "./utils/shareCard.js";
 
 import Tabs, { TABS, Logo } from "./components/Tabs.jsx";
 import Dashboard from "./components/Dashboard.jsx";
@@ -71,6 +76,22 @@ export default function App() {
   }, []);
 
   const d = useVenceData();
+  const pr = useProgress();
+  const [toasts, setToasts] = useState([]);
+  const today = new Date().toISOString().slice(0, 10);
+  const total = d.warrantyItems.length + d.subItems.length + d.prazoItems.length;
+
+  const toast = (t) => {
+    const id = Math.random();
+    setToasts((x) => [...x.slice(-2), { ...t, id }]);
+    setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), 3200);
+  };
+  // Registra a ação no progresso e celebra (XP, nível, conquista). Em modo calmo não faz nada.
+  const act = (type, ctx = {}) => {
+    const r = pr.act(type, { items: total, ...ctx });
+    r.toasts.filter((t) => !t.quiet).forEach(toast);
+    if (r.burst) burst();
+  };
   const { permission, requestPermission } = useNotifications(d.activeAlerts);
 
   function acceptTerms() {
@@ -94,7 +115,26 @@ export default function App() {
 
   const canAdd = tab !== "painel";
   const closeForm = () => setShowForm(false);
-  const submit = (fn) => (form) => { fn(form); closeForm(); };
+  const submit = (fn) => async (form) => {
+    try { await fn(form); act("add", { items: total + 1 }); closeForm(); }
+    catch { toast({ icon: "alerta", text: "Sem espaço no aparelho. Tente sem a foto." }); }
+  };
+  const ack = (kind, id, key) => { d.ackCheckpoint(kind, id, key); act("ack"); };
+  const resolve = (kind, id) => { d.resolveItem(kind, id); act("resolve"); };
+  const keep = (id) => { d.touchLastUsed(id); act("keep"); };
+  const cancelSub = (id) => {
+    const s = d.subItems.find((x) => x.id === id);
+    d.removeItem("assinatura", id);
+    act("cancel", { annual: s ? toNumber(s.amount) * (s.frequency === "anual" ? 1 : 12) : 0 });
+  };
+  const agenda = (item) => { if (!downloadIcs(item)) toast({ icon: "alerta", text: "Esses avisos já passaram." }); };
+  const lvl = levelOf(pr.state.xp);
+  const share = async () => {
+    await shareCard({ streak: pr.state.streak, levelText: `Nível ${lvl} · ${levelName(lvl)}`, saved: pr.state.saved, items: total });
+    act("share");
+  };
+  const overdue = [...d.warrantyItems, ...d.subItems, ...d.prazoItems].filter((i) => i.daysLeft < 0).length;
+  const score = Math.max(0, 100 - overdue * 25 - d.zombieSubs.length * 10 - d.activeAlerts.length * 10);
 
   return (
     <div className="min-h-screen md:pl-[16.5rem]">
@@ -120,18 +160,19 @@ export default function App() {
           <p className="text-sm mb-4 text-muted">Sem notificações ativas, os avisos só aparecem com esta tela aberta.</p>
         )}
 
-        <AlertBanner alerts={d.activeAlerts} onAck={d.ackCheckpoint} onResolve={d.resolveItem} />
+        <AlertBanner alerts={d.activeAlerts} onAck={ack} onResolve={resolve} />
 
         <div key={tab} className="fade">
           {tab === "painel" && (
             <Dashboard warrantyItems={d.warrantyItems} subItems={d.subItems} prazoItems={d.prazoItems}
-              monthlyTotal={d.monthlyTotal} onGo={setTab} onDemo={loadDemo} />
+              monthlyTotal={d.monthlyTotal} onGo={setTab} onDemo={loadDemo}
+              progress={pr.state} hero={{ score, canCheck: d.activeAlerts.length === 0, today, onCheck: () => act("check"), onShare: share }} />
           )}
 
           {tab === "assinaturas" && d.subItems.length > 0 && <MonthlyCard total={d.monthlyTotal} />}
           {tab === "assinaturas" && (
             <>
-              <ZombieBanner zombies={d.zombieSubs} onKeep={d.touchLastUsed} onCancel={(id) => d.removeItem("assinatura", id)} />
+              <ZombieBanner zombies={d.zombieSubs} onKeep={keep} onCancel={cancelSub} />
               <CleanStreakBanner cleanStreak={d.cleanStreak} />
             </>
           )}
@@ -143,7 +184,7 @@ export default function App() {
               ) : d.warrantyItems.map((w, i) => (
                 <Card key={w.id} index={i} item={{ ...w, status: statusFor(w.daysLeft) }}
                   subtitle={`Vence em ${new Date(w.expiryDate + "T00:00:00").toLocaleDateString("pt-BR")}${w.value ? ` · R$ ${w.value}` : ""}`}
-                  onDelete={() => d.removeItem("garantia", w.id)} />
+                  onCalendar={() => agenda(w)} onDelete={() => d.removeItem("garantia", w.id)} />
               )))}
 
             {tab === "assinaturas" &&
@@ -153,7 +194,7 @@ export default function App() {
                 <Card key={s.id} index={i} item={{ ...s, status: statusFor(s.daysLeft) }}
                   tag={s.confirmacoes > 0 ? `confirmado ${s.confirmacoes}x` : null}
                   subtitle={`R$ ${s.amount} · próxima cobrança ${new Date(s.nextCharge + "T00:00:00").toLocaleDateString("pt-BR")}`}
-                  onDelete={() => d.removeItem("assinatura", s.id)} />
+                  onCalendar={() => agenda(s)} onDelete={() => d.removeItem("assinatura", s.id)} />
               )))}
 
             {tab === "prazos" &&
@@ -162,7 +203,7 @@ export default function App() {
               ) : d.prazoItems.map((p, i) => (
                 <Card key={p.id} index={i} item={{ ...p, status: statusFor(p.daysLeft) }} tag={p.categoria}
                   subtitle={`Vence em ${new Date(p.dataVencimento + "T00:00:00").toLocaleDateString("pt-BR")}${p.notas ? ` · ${p.notas}` : ""}`}
-                  onDelete={() => d.removeItem("prazo", p.id)} />
+                  onCalendar={() => agenda(p)} onDelete={() => d.removeItem("prazo", p.id)} />
               )))}
           </div>
         </div>
@@ -181,6 +222,8 @@ export default function App() {
         </button>
       )}
 
+      <Confetti />
+      <Toasts items={toasts} />
       <Tabs active={tab} onChange={setTab} onSettings={() => setModal("settings")} />
 
       {showForm && (
@@ -193,7 +236,7 @@ export default function App() {
 
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>
-          <SettingsModal theme={theme} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
+          <SettingsModal theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
         </Modal>
       )}
 

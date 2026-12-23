@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, CalendarPlus } from "lucide-react";
+import Modal from "./Modal.jsx";
 import Ring from "./Ring.jsx";
 import Icon3D from "./Icon3D.jsx";
 
 const TONE_TEXT = { safe: "text-safe bg-safe/15", warn: "text-warn bg-warn/15", urgent: "text-urgent bg-urgent/15" };
 
-export default function Card({ item, subtitle, tag, onDelete, index = 0 }) {
+export default function Card({ item, subtitle, tag, onDelete, onCalendar, index = 0 }) {
+  const [photo, setPhoto] = useState(false);
   const tone = item.status.tone;
   const [play, setPlay] = useState(0);
   return (
@@ -19,6 +21,14 @@ export default function Card({ item, subtitle, tag, onDelete, index = 0 }) {
           {tag && <p className="text-sm text-muted">{tag}</p>}
           <p className="text-sm text-muted mt-0.5">{subtitle}</p>
         </div>
+        {item.photo && (
+          <button onClick={() => setPhoto(true)} aria-label="Ver nota fiscal" className="shrink-0 w-10 h-10 rounded-xl overflow-hidden border border-[var(--glass-border)]">
+            <img src={item.photo} alt="" className="w-full h-full object-cover" />
+          </button>
+        )}
+        <button onClick={onCalendar} aria-label="Adicionar à agenda do celular" title="Adicionar à agenda" className="shrink-0 p-2.5 rounded-full text-muted hover:text-accent hover:bg-accent/10 active:scale-90 transition">
+          <CalendarPlus size={20} />
+        </button>
         <button onClick={onDelete} aria-label="Excluir" className="shrink-0 p-2.5 rounded-full text-muted hover:text-urgent hover:bg-urgent/10 active:scale-90 transition">
           <Trash2 size={20} />
         </button>
@@ -26,6 +36,12 @@ export default function Card({ item, subtitle, tag, onDelete, index = 0 }) {
       <div className="mt-3">
         <span className={`pill ${TONE_TEXT[tone]}`}>{item.status.label}</span>
       </div>
+      {photo && (
+        <Modal onClose={() => setPhoto(false)}>
+          <img src={item.photo} alt={`Nota fiscal de ${item.name}`} className="w-full rounded-2xl" />
+          <button onClick={() => setPhoto(false)} className="btn-primary w-full mt-4">Fechar</button>
+        </Modal>
+      )}
     </div>
   );
 }

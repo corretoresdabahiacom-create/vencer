@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ShieldCheck, RefreshCcw, CalendarClock, LayoutDashboard, Bell, Settings, Trophy, Ghost } from "lucide-react";
+import { ShieldCheck, RefreshCcw, CalendarClock, LayoutDashboard, Bell, Settings, Trophy, Ghost, Flame, Star, Shield } from "lucide-react";
 
 // Ícone "3D": ladrilho com gradiente, brilho e sombra de volume; inclina seguindo o ponteiro.
 export const KINDS = {
@@ -10,6 +10,9 @@ export const KINDS = {
   alerta:     { Icon: Bell,            c1: "#FDA4AF", c2: "#E11D48" },
   config:     { Icon: Settings,        c1: "#CBD5E1", c2: "#475569" },
   selo:       { Icon: Trophy,          c1: "#86EFAC", c2: "#16A34A" },
+  chama:      { Icon: Flame,           c1: "#FDBA74", c2: "#EA580C" },
+  estrela:    { Icon: Star,            c1: "#FDE68A", c2: "#CA8A04" },
+  escudo:     { Icon: Shield,          c1: "#7DD3FC", c2: "#0369A1" },
   zumbi:      { Icon: Ghost,           c1: "#FDBA74", c2: "#EA580C" },
 };
 

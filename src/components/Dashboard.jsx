@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Icon3D, { KINDS } from "./Icon3D.jsx";
 import EmptyState from "./EmptyState.jsx";
+import InstallBanner from "./InstallBanner.jsx";
+import { ProgressHero, BadgesGrid } from "./Progress.jsx";
 import { useCountUp } from "../hooks/useCountUp.js";
 import { statusFor, toNumber } from "../utils/dates.js";
 
@@ -84,7 +86,7 @@ function Months({ buckets, sel, onSel }) {
   );
 }
 
-export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, onDemo }) {
+export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, onDemo, progress, hero }) {
   const [filter, setFilter] = useState("todos");
   const [month, setMonth] = useState(null);
   const [swept, setSwept] = useState({});
@@ -131,6 +133,8 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
 
   return (
     <div className="flex flex-col gap-4">
+      <InstallBanner />
+      {!progress.calm && <ProgressHero p={progress} {...hero} />}
       <div className="grid grid-cols-2 gap-3">
         <Stat kind="painel" label="Itens ativos" value={all.length} format={(v) => Math.round(v)} onClick={() => pick("todos")} active={filter === "todos" && month === null} />
         <Stat kind="alerta" label="Pedem atenção (7 dias)" value={urgent.length} format={(v) => Math.round(v)} onClick={() => pick("urgente")} active={filter === "urgente"} />
@@ -196,6 +200,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
         )}
         {list.length > 8 && <p className="text-xs text-muted mt-2">Mostrando 8 de {list.length}. Abra a aba do tipo para ver todos.</p>}
       </section>
+      {!progress.calm && <BadgesGrid p={progress} />}
     </div>
   );
 }

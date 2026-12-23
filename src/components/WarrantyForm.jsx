@@ -1,22 +1,39 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X, Camera } from "lucide-react";
 import Field from "./Field.jsx";
 import Disclaimer from "./Disclaimer.jsx";
 
 const inputClass = "input";
+
+// Reduz a foto para ~100 KB (JPEG, lado maior 900px) para caber no armazenamento do aparelho.
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = img.width * k; cv.height = img.height * k;
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL("image/jpeg", 0.65));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
 
 export default function WarrantyForm({ onSubmit, onClose }) {
   const [name, setName] = useState("");
   const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
   const [months, setMonths] = useState("12");
   const [value, setValue] = useState("");
+  const [photo, setPhoto] = useState("");
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (!name || !purchaseDate) return;
-        onSubmit({ name, purchaseDate, months, value });
+        onSubmit({ name, purchaseDate, months, value, ...(photo && { photo }) });
       }}
     >
       <div className="flex items-center justify-between mb-4">
@@ -42,6 +59,19 @@ export default function WarrantyForm({ onSubmit, onClose }) {
       </Field>
       <Field label="Valor pago (opcional)">
         <input className={inputClass} value={value} onChange={(e) => setValue(e.target.value)} placeholder="R$" />
+      </Field>
+      <Field label="Foto da nota fiscal (opcional)">
+        {photo ? (
+          <div className="flex items-center gap-3">
+            <img src={photo} alt="Nota fiscal" className="w-16 h-16 rounded-xl object-cover" />
+            <button type="button" onClick={() => setPhoto("")} className="btn-ghost">Remover</button>
+          </div>
+        ) : (
+          <label className="btn-ghost cursor-pointer !rounded-2xl w-full justify-center py-3">
+            <Camera size={18} /> Tirar foto ou escolher
+            <input type="file" accept="image/*" capture="environment" hidden onChange={async (e) => { const f = e.target.files[0]; if (f) setPhoto(await compress(f)); }} />
+          </label>
+        )}
       </Field>
       <button type="submit" className="btn-primary w-full text-lg mt-2">
         Salvar garantia

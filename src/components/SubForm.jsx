@@ -4,6 +4,7 @@ import Field from "./Field.jsx";
 import Disclaimer from "./Disclaimer.jsx";
 
 const inputClass = "input";
+const QUICK = ["Netflix", "Spotify", "Disney+", "Prime Video", "YouTube Premium", "Max", "Globoplay", "iCloud", "Academia"];
 
 export default function SubForm({ onSubmit, onClose }) {
   const [name, setName] = useState("");
@@ -24,6 +25,9 @@ export default function SubForm({ onSubmit, onClose }) {
         <button type="button" onClick={onClose} className="text-muted p-2 -m-2 rounded-full active:scale-90 transition" aria-label="Fechar">
           <X size={22} />
         </button>
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1">
+        {QUICK.map((q) => <button type="button" key={q} onClick={() => setName(q)} className={`btn-ghost shrink-0 ${name === q ? "on" : ""}`}>{q}</button>)}
       </div>
       <Field label="Serviço">
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Netflix" />

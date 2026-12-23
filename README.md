@@ -20,6 +20,16 @@ npm run build      # gera dist/ (publicar em qualquer hospedagem estática)
 - Backup (exportar/importar) e "Apagar tudo" em Ajustes
 - Aviso fixo "confira sempre o documento oficial" e Termos v2.0 (sem IA, sem servidor)
 
+## Engajamento saudável
+
+- Revisão do dia, sequência com proteções (nunca zera por um dia perdido), XP, níveis, missões e 10 conquistas
+- Economia real: ao cancelar uma assinatura esquecida, o app soma quanto você poupa por ano
+- Cartão de progresso para compartilhar (imagem)
+- "Adicionar à agenda": gera .ics com os avisos de 24h, 8h e 17h; a agenda do celular avisa com o app fechado
+- Foto da nota fiscal, atalhos de serviços e convite para instalar o app
+- **Modo calmo** (Ajustes) desliga toda a gamificação. Mantido de propósito: a proposta europeia de Digital Fairness Act mira streaks e design viciante
+- Autoteste da lógica: `node scripts/check-progress.mjs`
+
 ## Estrutura
 
 ```

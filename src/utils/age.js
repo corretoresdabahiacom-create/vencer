@@ -1,9 +1,9 @@
-// Idade em anos completos a partir de "AAAA-MM-DD"; null se a data não serve.
-export function ageFrom(iso, today = new Date()) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  if (!m) return null;
-  const [y, mo, d] = m.slice(1).map(Number), b = new Date(y, mo - 1, d);
-  if (y < 1900 || b > today || b.getMonth() !== mo - 1 || b.getDate() !== d) return null;
-  const before = today.getMonth() < mo - 1 || (today.getMonth() === mo - 1 && today.getDate() < d);
-  return today.getFullYear() - y - (before ? 1 : 0);
+// Só mês e ano (dado mínimo). No mês do aniversário de 18 não dá para saber o dia: espera o mês seguinte.
+// Devolve "adult", "wait", "minor" ou null se faltar algo.
+export function ageCheck(month, year, today = new Date()) {
+  const m = Number(month), y = Number(year);
+  if (!(m >= 1 && m <= 12) || !(y >= 1900)) return null;
+  const months = (today.getFullYear() - y) * 12 + (today.getMonth() + 1 - m);
+  if (months < 0) return null;
+  return months > 216 ? "adult" : months === 216 ? "wait" : "minor";
 }

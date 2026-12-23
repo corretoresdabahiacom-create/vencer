@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { TERMS_SECTIONS, TERMS_VERSION, TERMS_UPDATED_AT } from "../legal/terms.js";
 import { Logo } from "./Tabs.jsx";
-import { ageFrom } from "../utils/age.js";
+import { ageCheck } from "../utils/age.js";
 
-// Guarda só o resultado; a data de nascimento não é salva nem enviada.
+// Guarda só o resultado; mês e ano de nascimento não são salvos nem enviados.
+const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("pt-BR", { month: "long" }));
+const YEARS = Array.from({ length: 111 }, (_, i) => new Date().getFullYear() - i);
 const BLOCK_KEY = "vence-age-blocked";
 
 export function TermsContent() {
@@ -25,15 +27,16 @@ export function TermsContent() {
 // Bloqueia o uso até o usuário marcar que leu e aceita.
 export default function TermsGate({ onAccept }) {
   const [checked, setChecked] = useState(false);
-  const [birth, setBirth] = useState("");
+  const [month, setMonth] = useState(""), [year, setYear] = useState(""), [msg, setMsg] = useState("");
   const [blocked, setBlocked] = useState(() => !!localStorage.getItem(BLOCK_KEY));
-  const age = ageFrom(birth);
+  const age = ageCheck(month, year);
   const ready = checked && age !== null;
 
   function submit() {
     if (!ready) return;
-    if (age >= 18) return onAccept();
-    if (!confirm(`Confirma que você nasceu em ${new Date(birth + "T00:00:00").toLocaleDateString("pt-BR")}?`)) return;
+    if (age === "adult") return onAccept();
+    if (age === "wait") return setMsg("Volte no mês que vem para começar a usar.");
+    if (!confirm(`Confirma que você nasceu em ${MONTHS[month - 1]} de ${year}?`)) return;
     localStorage.setItem(BLOCK_KEY, "1");
     setBlocked(true);
   }
@@ -59,10 +62,20 @@ export default function TermsGate({ onAccept }) {
         </div>
         <div className="flex-1 overflow-y-auto px-6 pb-4"><TermsContent /></div>
         <div className="px-6 pt-4 pb-6 shrink-0 border-t border-[var(--glass-border)]">
-          <label className="block mb-3">
-            <span className="block text-sm font-semibold mb-1">Sua data de nascimento</span>
-            <input type="date" className="input" value={birth} onChange={(e) => setBirth(e.target.value)} autoComplete="off" />
-          </label>
+          <fieldset className="mb-3">
+            <legend className="text-sm font-semibold mb-1">Mês e ano de nascimento</legend>
+            <div className="flex gap-2">
+              <select className="input flex-1 min-w-0" aria-label="Mês de nascimento" value={month} onChange={(e) => { setMonth(e.target.value); setMsg(""); }}>
+                <option value="">Mês</option>
+                {MONTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}
+              </select>
+              <select className="input flex-1 min-w-0" aria-label="Ano de nascimento" value={year} onChange={(e) => { setYear(e.target.value); setMsg(""); }}>
+                <option value="">Ano</option>
+                {YEARS.map((y) => <option key={y}>{y}</option>)}
+              </select>
+            </div>
+          </fieldset>
+          {msg && <p className="text-sm text-urgent mb-3" role="alert">{msg}</p>}
           <label className="flex items-start gap-3 mb-4 cursor-pointer">
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)}
               className="mt-1 shrink-0 accent-[rgb(var(--accent))]" style={{ width: 22, height: 22 }} />

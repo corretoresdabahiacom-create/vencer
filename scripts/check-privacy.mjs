@@ -1,7 +1,7 @@
 // Autoteste: node scripts/check-privacy.mjs
 import assert from "node:assert/strict";
 import { brl, brl0, typed, setHidden } from "../src/utils/brl.js";
-import { ageFrom } from "../src/utils/age.js";
+import { ageCheck } from "../src/utils/age.js";
 
 assert.match(brl(44.9), /44,90/);
 setHidden(true);
@@ -10,10 +10,10 @@ setHidden(false);
 assert.equal(typed("44,90"), "R$ 44,90");
 
 const hoje = new Date(2026, 11, 23);
-assert.equal(ageFrom("2008-12-23", hoje), 18, "faz 18 hoje");
-assert.equal(ageFrom("2008-12-24", hoje), 17, "faz 18 amanhã");
-assert.equal(ageFrom("", hoje), null);
-assert.equal(ageFrom("2030-01-01", hoje), null, "data no futuro");
-assert.equal(ageFrom("1800-01-01", hoje), null);
-assert.equal(ageFrom("2001-02-31", hoje), null, "data que não existe");
+assert.equal(ageCheck("11", "2008", hoje), "adult", "fez 18 no mês passado");
+assert.equal(ageCheck("12", "2008", hoje), "wait", "faz 18 neste mês");
+assert.equal(ageCheck("1", "2009", hoje), "minor");
+assert.equal(ageCheck("", "1990", hoje), null);
+assert.equal(ageCheck("5", "", hoje), null);
+assert.equal(ageCheck("1", "2030", hoje), null, "data no futuro");
 console.log("ok");

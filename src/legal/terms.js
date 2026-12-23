@@ -16,7 +16,7 @@ export const TERMS_SECTIONS = [
     title: "1. Aceitação dos termos",
     body: `Ao instalar ou utilizar o aplicativo Vence ("Aplicativo"), você concorda integralmente com estes Termos e Condições de Uso ("Termos") e com a Política de Privacidade aqui descrita. Se não concorda com qualquer parte, não deve utilizar o Aplicativo.
 
-Idade mínima: o Aplicativo é destinado exclusivamente a maiores de 18 anos. Ele não é direcionado a crianças nem a adolescentes. Perguntamos a data de nascimento no primeiro acesso; ela é usada só nessa conferência, não é salva nem enviada. Se identificarmos conta ou participação no ranking de pessoa menor de 18 anos, os dados no servidor serão apagados. Pais ou responsáveis podem pedir a exclusão pelo contato da Seção 8.
+Idade mínima: o Aplicativo é destinado exclusivamente a maiores de 18 anos. Ele não é direcionado a crianças nem a adolescentes. Perguntamos o mês e o ano de nascimento no primeiro acesso; são usados só nessa conferência, não são salvos nem enviados. Se identificarmos conta ou participação no ranking de pessoa menor de 18 anos, os dados no servidor serão apagados. Pais ou responsáveis podem pedir a exclusão pelo contato da Seção 8.
 
 O Aplicativo é oferecido por [NOME DA EMPRESA], inscrita no CNPJ [CNPJ], ("Empresa"), incluindo seus sócios, administradores, funcionários, prepostos e parceiros comerciais (em conjunto, "Criadores").`,
   },

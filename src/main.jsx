@@ -2,6 +2,11 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
+import { readAll, writeAll } from "./api/client.js";
+import { removeDemo } from "./api/removeDemo.js";
+
+const clean = removeDemo(readAll());
+if (clean) writeAll(clean);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

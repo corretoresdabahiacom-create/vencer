@@ -43,7 +43,7 @@ export default function WarrantyForm({ onSubmit, onClose, initial }) {
         </button>
       </div>
       <Field label="Produto">
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Geladeira Brastemp" />
+        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Geladeira" />
       </Field>
       <Field label="Data da compra">
         <input type="date" className={inputClass} value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} />

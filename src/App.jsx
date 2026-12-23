@@ -52,7 +52,6 @@ const TITLES = { painel: "Hoje", dinheiro: "Seu dinheiro", tarefas: "Suas tarefa
 const DUE_TABS = [["garantias", "Garantias"], ["assinaturas", "Assinaturas"], ["prazos", "Prazos"]];
 const TERMS_KEY = "vence-terms-accepted";
 const GUEST_KEY = "vence-guest"; // já passou pela tela de login
-const off = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 
 function MonthlyCard({ total }) {
   const [run, setRun] = useState(0);
@@ -159,17 +158,6 @@ export default function App() {
   function acceptTerms() {
     localStorage.setItem(TERMS_KEY, JSON.stringify({ version: TERMS_VERSION, acceptedAt: new Date().toISOString() }));
     setTermsAccepted(true);
-  }
-
-  async function loadDemo() {
-    await d.addWarranty({ name: "Geladeira Brastemp", purchaseDate: off(-330), months: "12", value: "3200" });
-    await d.addWarranty({ name: "Notebook Dell", purchaseDate: off(-60), months: "24", value: "4500" });
-    await d.addSub({ name: "Netflix", amount: "44,90", nextCharge: off(5), frequency: "mensal" });
-    await d.addSub({ name: "Spotify", amount: "21,90", nextCharge: off(12), frequency: "mensal" });
-    await d.addSub({ name: "Academia", amount: "99,90", nextCharge: off(20), frequency: "mensal", ultimoUso: off(-75) });
-    await d.addPrazo({ name: "IPVA do Onix", categoria: "IPVA", dataVencimento: off(2), recorrencia: "anual", notas: "" });
-    await d.addPrazo({ name: "Vacina da Mel", categoria: "Vacina de pet", dataVencimento: off(34), recorrencia: "anual", notas: "" });
-    await d.addPrazo({ name: "CNH", categoria: "CNH", dataVencimento: off(150), recorrencia: "nenhuma", notas: "" });
   }
 
   if (termsAccepted === null) return null;
@@ -279,7 +267,7 @@ export default function App() {
                 </section>
               )}
             <Dashboard warrantyItems={d.warrantyItems} subItems={d.subItems} prazoItems={d.prazoItems}
-              monthlyTotal={d.monthlyTotal} onGo={setTab} onDemo={loadDemo}
+              monthlyTotal={d.monthlyTotal} onGo={setTab}
               progress={pr.state} social={social} hero={{ score, canCheck: d.activeAlerts.length === 0, today, onCheck: () => act("check"), onShare: share }} />
             </>
           )}

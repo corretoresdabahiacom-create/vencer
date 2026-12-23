@@ -1,7 +1,7 @@
 import { brl, brl0 } from "../utils/brl.js";
 import { EyeToggle } from "./Toggles.jsx";
 import { useState, useEffect, useMemo } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Icon3D, { KINDS } from "./Icon3D.jsx";
 import EmptyState from "./EmptyState.jsx";
 import InstallBanner from "./InstallBanner.jsx";
@@ -97,7 +97,7 @@ function Months({ buckets, sel, onSel }) {
   );
 }
 
-export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, onDemo, progress, hero, social }) {
+export default function Dashboard({ warrantyItems, subItems, prazoItems, monthlyTotal, onGo, progress, hero, social }) {
   const [filter, setFilter] = useState("todos");
   const [month, setMonth] = useState(null);
   const [swept, setSwept] = useState({});
@@ -120,9 +120,7 @@ export default function Dashboard({ warrantyItems, subItems, prazoItems, monthly
 
   if (all.length === 0)
     return (
-      <EmptyState kind="painel" text="Na aba Vencimentos, cadastre uma garantia, assinatura ou prazo para ver o resumo aqui.">
-        <button onClick={onDemo} className="btn-primary"><Sparkles size={18} /> Ver com dados de exemplo</button>
-      </EmptyState>
+      <EmptyState kind="painel" text="Na aba Vencimentos, cadastre uma garantia, assinatura ou prazo para ver o resumo aqui." />
     );
 
   const urgent = all.filter((i) => i.daysLeft <= 7);

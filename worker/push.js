@@ -40,8 +40,8 @@ async function authorization(endpoint, { jwk, pub }, now) {
   return `vapid t=${data}.${b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(data)))}, k=${pub}`;
 }
 
-export async function push(action, b, env, verify, now = Date.now()) {
-  const db = env.DB, q = (sql, ...a) => db.prepare(sql).bind(...a), mail = !!(env.RESEND_API_KEY && env.MAIL_FROM);
+export async function push(action, b, env, verify, now = Date.now(), send = (...a) => fetch(...a)) {
+  const db = env.DB, q = (sql, ...a) => db.prepare(sql).bind(...a), mail = !!(env.BREVO_API_KEY && env.MAIL_FROM);
   if (action === "key") return ok({ key: (await vapid(db)).pub, mail });
   if (b.endpoint && !validEndpoint(b.endpoint)) return fail("Endereço de aviso inválido.");
   const list = plan(b.times, Math.floor(now / 60000)), next = list[0]?.[0] ?? null;
@@ -65,10 +65,22 @@ export async function push(action, b, env, verify, now = Date.now()) {
     const user = await verify(b.idToken);
     if (!user?.email) return fail("Entre na sua conta de novo.", 401);
     if (!user.verified) return fail("Confirme seu e-mail primeiro.", 403); // senão daria para mandar aviso para o e-mail de outra pessoa
+    if (!(await email(env, user.email, "Avisos por e-mail ligados", "Pronto! Você vai receber um e-mail quando um lembrete tocar no Vence:", send))) return fail("O Brevo recusou o envio. Confira a chave, o remetente e o bloqueio de IP.", 502);
     await q("UPDATE push_devices SET email=? WHERE id=?", user.email, dev.id).run();
     return ok({ email: true });
   }
   return fail("Não encontrado.", 404);
+}
+
+// E-mail pelo Brevo. Nunca leva o conteúdo do lembrete. Devolve se foi aceito.
+async function email(env, to, subject, line, send) {
+  try {
+    const res = await send("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "Vence", email: env.MAIL_FROM }, to: [{ email: to }], subject,
+        textContent: `${line}\n${SITE}\n\nPor privacidade, o e-mail não mostra o conteúdo.\nPara parar: Ajustes > Avisos > desmarque "Avisar também por e-mail".` }) });
+    if (!res.ok) console.error("email", res.status);
+    return res.ok;
+  } catch { console.error("email falhou"); return false; }
 }
 
 export async function nextAt(env) {
@@ -93,13 +105,9 @@ export async function tick(env, send = (...a) => fetch(...a), now = Date.now()) 
       else if (!res.ok) console.error("push", res.status);
     } catch { console.error("push falhou"); }
     // E-mail só no primeiro aviso, e um por pessoa mesmo com dois aparelhos.
-    if (d.email && env.RESEND_API_KEY && due.some(([, first]) => first) && !mailed.has(d.email)) {
+    if (d.email && env.BREVO_API_KEY && due.some(([, first]) => first) && !mailed.has(d.email)) {
       mailed.add(d.email);
-      try {
-        const res = await send("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-          body: JSON.stringify({ from: env.MAIL_FROM, to: [d.email], subject: "Você tem um lembrete no Vence", text: `Há um lembrete marcado para agora. Abra o Vence para ver:\n${SITE}\n\nPor privacidade, o e-mail não mostra o conteúdo.\nPara parar: Ajustes > Avisos > desmarque "Avisar também por e-mail".` }) });
-        if (!res.ok) console.error("email", res.status);
-      } catch { console.error("email falhou"); }
+      await email(env, d.email, "Você tem um lembrete no Vence", "Há um lembrete marcado para agora. Abra o Vence para ver:", send);
     }
   }));
 }

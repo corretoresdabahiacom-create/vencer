@@ -22,7 +22,8 @@ function ring() {
 export function useNotifications(list, unseen, onRing) {
   const [permission, setPermission] = useState(isNative ? "granted" : supported ? Notification.permission : "unsupported");
   const [test, setTest] = useState(null), [opened, setOpened] = useState(0), [mail, setMailState] = useState({ available: false, on: false }), [error, setError] = useState("");
-  const all = test ? [...list, test] : list;
+  const [heard, setHeard] = useState([]); // já confirmados na tela: param de tocar
+  const all = (test ? [...list, test] : list).filter((r) => !(r.at <= Date.now() && heard.includes(`${r.id}@${r.at}`)));
   const latest = useRef(); latest.current = { all, onRing };
   const title = useRef(document.title);
   const next = all.filter((r) => r.at > Date.now()).sort((a, b) => a.at - b.at).slice(0, 100);
@@ -69,6 +70,7 @@ export function useNotifications(list, unseen, onRing) {
 
   return {
     permission, error, mail, setMailState, next,
+    confirm: (items) => setHeard((h) => [...h.slice(-100), ...items.map((r) => `${r.id}@${r.at}`)]),
     requestPermission: async () => { if (supported && !isNative) setPermission(await Notification.requestPermission()); },
     testSoon: () => setTest({ id: "teste", at: (Math.floor(Date.now() / 60000) + 2) * 60000, title: "Teste do Vence", body: "Os avisos estão funcionando." }),
   };

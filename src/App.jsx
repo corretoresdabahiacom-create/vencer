@@ -45,6 +45,7 @@ import { openBills, accountBalance, inMonth, totals } from "./utils/money.js";
 import { reminders, dueTasks, taskStamp } from "./utils/reminders.js";
 import { forgetPush } from "./native/pushApi.js";
 import { HELP } from "./components/AlertSettings.jsx";
+import AlertPopup from "./components/AlertPopup.jsx";
 import { DayCard, Summary } from "./components/Today.jsx";
 import { dailyFor } from "./daily.js";
 import { useCloud } from "./cloud/useCloud.js";
@@ -165,8 +166,12 @@ export default function App() {
     if (r.burst) burst();
   };
   const ringing = dueTasks(extra.tasks, now);
-  const alerts = useNotifications(reminders([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated]), d.activeAlerts.length + ringing.length,
-    (hit) => { setNow(Date.now()); hit.forEach((r) => toast({ icon: "alerta", text: `Lembrete: ${r.title}` })); });
+  // Tarefa com horário fica aqui até ser confirmada; os outros avisos entram quando tocam com o app aberto.
+  const [rang, setRang] = useState([]);
+  const popup = [...ringing.map((t) => ({ id: `tarefa-${t.id}`, at: new Date(taskStamp(t)).getTime(), title: t.title, body: `${new Date(t.date + "T00:00:00").toLocaleDateString("pt-BR")} às ${t.time}`, task: t })), ...rang];
+  const alerts = useNotifications(reminders([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated]), Math.max(d.activeAlerts.length + ringing.length, popup.length),
+    (hit) => { setNow(Date.now()); setRang((x) => [...x, ...hit.filter((r) => !x.some((y) => y.id === r.id) && !dated.some((t) => t.time && r.id === `tarefa-${t.id}`))]); });
+  const closePopup = () => { alerts.confirm(popup); ringing.forEach((t) => save("tasks", { ...t, seen: taskStamp(t) })); setRang([]); };
   const { permission } = alerts;
   const requestPermission = () => (HELP[permission] ? setModal("settings") : alerts.requestPermission());
 
@@ -265,21 +270,6 @@ export default function App() {
           <p className="text-sm mb-4 text-muted">{HELP[permission] || "Toque no sino para receber avisos com o app fechado."}</p>
         )}
 
-        {ringing.length > 0 && (
-          <section className="glass rounded-3xl p-4 mb-5 rise" style={{ borderColor: "rgb(var(--urgent) / .55)" }} role="alert">
-            <div className="flex items-center gap-3 mb-3"><Icon3D kind="alerta" size={40} /><p className="text-base font-bold text-urgent">Lembrete</p></div>
-            {ringing.map((t) => (
-              <div key={t.id} className="rounded-2xl p-4 mb-2 bg-[var(--field)] border border-[var(--glass-border)]">
-                <p className="font-semibold text-base break-words">{t.title}</p>
-                <p className="text-sm mb-3 text-muted">{new Date(t.date + "T00:00:00").toLocaleDateString("pt-BR")} às {t.time}</p>
-                <div className="flex gap-2">
-                  <button className="btn-ghost" onClick={() => save("tasks", { ...t, seen: taskStamp(t) })}>Vi o aviso</button>
-                  <button className="btn-ghost on" style={{ background: "rgb(var(--safe))" }} onClick={() => toggleTask(t)}>Já fiz</button>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
         <AlertBanner alerts={d.activeAlerts} onAck={ack} onResolve={resolve} />
 
         <div key={tab} className="fade">
@@ -390,6 +380,8 @@ export default function App() {
           {tab === "prazos" && <PrazoForm onSubmit={submit(d.addPrazo)} onClose={closeForm} />}
         </Modal>
       )}
+
+      {popup.length > 0 && <AlertPopup items={popup} onDone={toggleTask} onOk={closePopup} />}
 
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>

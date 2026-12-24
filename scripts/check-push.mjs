@@ -10,7 +10,7 @@ sql.exec(readFileSync(new URL("../worker/push.sql", import.meta.url), "utf8"));
 const DB = { prepare: (s) => ({ bind: (...a) => ({
   first: async () => sql.prepare(s).get(...a) ?? null, all: async () => ({ results: sql.prepare(s).all(...a) }),
   run: async () => ({ meta: { changes: Number(sql.prepare(s).run(...a).changes) } }) }) }) };
-const env = { DB, RESEND_API_KEY: "x", MAIL_FROM: "a@b.c" };
+const env = { DB, BREVO_API_KEY: "x", MAIL_FROM: "a@b.c" };
 const M = 60000, T = 29000001, sent = [];
 let status = 201;
 const send = async (url, o) => { sent.push([url, o]); return { ok: status < 300, status }; };
@@ -27,10 +27,14 @@ const { id, token } = (await push("sync", { endpoint: ep, times: [T] }, env, use
 const sync = (times, min) => push("sync", { id, token, endpoint: ep, times }, env, user(true), min * M);
 assert.equal((await push("sync", { id, token: "errado", times: [] }, env, user(true))).status, 401);
 assert.equal((await push("email", { id, token, on: true }, env, user(false))).status, 403, "e-mail não confirmado");
-assert.equal((await push("email", { id, token, on: true }, env, user(true))).status, 200);
+status = 401;
+assert.equal((await push("email", { id, token, on: true }, env, user(true), T * M, send)).status, 502, "Brevo recusou: não liga");
+status = 201;
+assert.equal((await push("email", { id, token, on: true }, env, user(true), T * M, send)).status, 200);
+assert.deepEqual(JSON.parse(sent.at(-1)[1].body).to, [{ email: "p@x.com" }]);
 
 assert.deepEqual(await run(T - 1), []);
-assert.deepEqual((await run(T)).sort(), ["api.resend.com", "web.push.apple.com"]);
+assert.deepEqual((await run(T)).sort(), ["api.brevo.com", "web.push.apple.com"]);
 const p = sent.find(([u]) => u === ep)[1];
 assert.ok(!p.body && p.headers.authorization.startsWith("vapid t="), "push vai sem conteúdo");
 assert.deepEqual(await run(T + 1), []);

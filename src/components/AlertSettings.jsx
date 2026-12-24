@@ -18,7 +18,7 @@ export default function AlertSettings({ alerts, cloud }) {
       await syncPush(next, true);
       const r = await setMail(on, on ? await (await cloud.load()).idToken(true) : undefined);
       setMailState((m) => ({ ...m, on: r.email }));
-      setMsg(on ? "Pronto. Você também receberá por e-mail." : "E-mail desligado.");
+      setMsg(on ? "Pronto. Enviamos um e-mail de confirmação agora; se não achar, olhe no spam." : "E-mail desligado.");
     } catch (e) {
       if (e.status !== 403) return setMsg(e.message);
       const sent = await cloud.load().then((m) => m.verifyEmail()).then(() => true, () => false);

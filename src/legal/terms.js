@@ -8,7 +8,7 @@
 // a natureza exata do serviço prestado.
 // ─────────────────────────────────────────────────────────────────
 
-export const TERMS_VERSION = "2.5";
+export const TERMS_VERSION = "2.6";
 export const TERMS_UPDATED_AT = "2026-12-24";
 
 export const TERMS_SECTIONS = [
@@ -50,7 +50,7 @@ Seus direitos: você controla seus dados. Em Ajustes é possível exportar uma c
 
 Modo família (opcional): o que você anota dentro da Família (tarefas, contas, valores, datas e seu nome) fica no nosso servidor (Cloudflare) e é visto pelos membros conforme as permissões definidas por quem criou a família. Essa pessoa vê o nome e o e-mail de cada membro e pode suspender, bloquear, remover ou limitar o acesso. Seus itens pessoais não são compartilhados. Excluir a família apaga a lista e os acessos; sair apaga sua participação, mas o que você adicionou continua na lista até a família apagar. Envie convites apenas a pessoas maiores de 18 anos.
 
-Avisos com o aplicativo fechado (opcional): se você ativar, nosso servidor (Cloudflare) guarda os horários dos próximos avisos e o endereço técnico de notificação do seu aparelho, fornecido pela Apple, Google, Mozilla ou Microsoft. O nome e o conteúdo dos seus itens não são enviados para isso. Se você também marcar o aviso por e-mail, guardamos seu e-mail e o enviamos por meio do serviço Resend, sem mostrar o conteúdo do lembrete. "Apagar tudo" remove esses dados; aparelhos sem uso por 180 dias são apagados automaticamente.
+Avisos com o aplicativo fechado (opcional): se você ativar, nosso servidor (Cloudflare) guarda os horários dos próximos avisos e o endereço técnico de notificação do seu aparelho, fornecido pela Apple, Google, Mozilla ou Microsoft. O nome e o conteúdo dos seus itens não são enviados para isso. Se você também marcar o aviso por e-mail, guardamos seu e-mail e o enviamos por meio do serviço Brevo, sem mostrar o conteúdo do lembrete. "Apagar tudo" remove esses dados; aparelhos sem uso por 180 dias são apagados automaticamente.
 
 Planos pagos: se houver plano pago, a cobrança é feita pela App Store ou pelo Google Play. A Empresa não recebe nem armazena dados de cartão.
 

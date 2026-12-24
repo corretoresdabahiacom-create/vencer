@@ -42,6 +42,9 @@ import Money, { MoneyForm } from "./components/Money.jsx";
 import { readEntries, saveEntry, removeEntry } from "./api/client.js";
 import { todayIso } from "./utils/quick.js";
 import { openBills, accountBalance, inMonth, totals } from "./utils/money.js";
+import { reminders, dueTasks, taskStamp } from "./utils/reminders.js";
+import { forgetPush } from "./native/pushApi.js";
+import { HELP } from "./components/AlertSettings.jsx";
 import { DayCard, Summary } from "./components/Today.jsx";
 import { dailyFor } from "./daily.js";
 import { useCloud } from "./cloud/useCloud.js";
@@ -130,10 +133,18 @@ export default function App() {
   const nextMonth = (() => { const n = new Date(); n.setDate(1); n.setMonth(n.getMonth() + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`; })();
   const bills = openBills(extra.money, month, nextMonth);
   const dated = [
-    ...extra.tasks.filter((t) => !t.done && t.date).map((t) => ({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date, time: t.time })),
+    ...extra.tasks.filter((t) => !t.done && t.date).map((t) => ({ kind: "tarefa", id: t.id, name: t.title, dueDate: t.date, time: t.time, seen: t.seen })),
     ...bills.filter((b) => b.type === "saida").map((b) => ({ kind: "conta", id: b.id, name: b.title, dueDate: b.due })),
   ];
-  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack, i.time]).concat(pr.state.calm));
+  const [opened, setOpened] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const vis = () => { if (document.visibilityState === "visible") { setOpened((x) => x + 1); setNow(Date.now()); } };
+    const id = setInterval(() => setNow(Date.now()), 10000);
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  const nativeSig = JSON.stringify([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated].map((i) => [i.kind, i.id, i.name, i.dueDate, i.ack, i.time, i.seen]).concat(pr.state.calm, opened));
   useEffect(() => {
     if (!isNative || !d.loaded) return;
     ensurePermission().then((ok) => ok && syncNative([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated], pr.state.calm ? null : dailyFor)).catch(() => {});
@@ -153,7 +164,11 @@ export default function App() {
     r.toasts.filter((t) => !t.quiet).forEach(toast);
     if (r.burst) burst();
   };
-  const { permission, requestPermission } = useNotifications(d.activeAlerts);
+  const ringing = dueTasks(extra.tasks, now);
+  const alerts = useNotifications(reminders([...d.warrantyItems, ...d.subItems, ...d.prazoItems, ...dated]), d.activeAlerts.length + ringing.length,
+    (hit) => { setNow(Date.now()); hit.forEach((r) => toast({ icon: "alerta", text: `Lembrete: ${r.title}` })); });
+  const { permission } = alerts;
+  const requestPermission = () => (HELP[permission] ? setModal("settings") : alerts.requestPermission());
 
   function acceptTerms() {
     localStorage.setItem(TERMS_KEY, JSON.stringify({ version: TERMS_VERSION, acceptedAt: new Date().toISOString() }));
@@ -166,7 +181,7 @@ export default function App() {
   async function forgotPin() {
     if (!confirm("Apagar TODOS os itens deste aparelho e o PIN? A cópia na nuvem, se houver, continua.")) return;
     try { if (localStorage.getItem("vence-cloud")) await cloud.logout(); } catch { return alert("Sem internet para sair da conta. Tente de novo."); }
-    cloud.forget(); removePin(); clearAll(); dropInvite(); localStorage.removeItem(GUEST_KEY); location.reload();
+    await forgetPush(); cloud.forget(); removePin(); clearAll(); dropInvite(); localStorage.removeItem(GUEST_KEY); location.reload();
   }
   if (locked) return <><Blobs /><LockScreen onOpen={() => setLocked(false)} onForgot={forgotPin} /></>;
   // Quem chega por convite cria a conta na própria tela da família.
@@ -193,8 +208,8 @@ export default function App() {
     catch { toast({ icon: "alerta", text: "Sem espaço no aparelho." }); }
   };
   const toggleTask = (t) => { save("tasks", { ...t, done: !t.done }); if (!t.done) act("resolve"); };
-  const quickSave = ({ type, title, amount, date }) => {
-    saveList(type === "tarefa" ? "tasks" : "money")(type === "tarefa" ? { title, date, done: false } : { type, title, amount, date, category: "Outros", monthly: false });
+  const quickSave = ({ type, title, amount, date, time }) => {
+    saveList(type === "tarefa" ? "tasks" : "money")(type === "tarefa" ? { title, date, time, done: false } : { type, title, amount, date, category: "Outros", monthly: false });
     toast({ icon: "selo", text: type === "tarefa" ? "Salvo em Tarefas." : "Salvo em Dinheiro." });
   };
   const todo = extra.tasks.filter((t) => !t.done && (!t.date || t.date <= todayIso()));
@@ -247,9 +262,24 @@ export default function App() {
         </header>
 
         {permission !== "granted" && (
-          <p className="text-sm mb-4 text-muted">Sem notificações ativas, os avisos só aparecem com esta tela aberta.</p>
+          <p className="text-sm mb-4 text-muted">{HELP[permission] || "Toque no sino para receber avisos com o app fechado."}</p>
         )}
 
+        {ringing.length > 0 && (
+          <section className="glass rounded-3xl p-4 mb-5 rise" style={{ borderColor: "rgb(var(--urgent) / .55)" }} role="alert">
+            <div className="flex items-center gap-3 mb-3"><Icon3D kind="alerta" size={40} /><p className="text-base font-bold text-urgent">Lembrete</p></div>
+            {ringing.map((t) => (
+              <div key={t.id} className="rounded-2xl p-4 mb-2 bg-[var(--field)] border border-[var(--glass-border)]">
+                <p className="font-semibold text-base break-words">{t.title}</p>
+                <p className="text-sm mb-3 text-muted">{new Date(t.date + "T00:00:00").toLocaleDateString("pt-BR")} às {t.time}</p>
+                <div className="flex gap-2">
+                  <button className="btn-ghost" onClick={() => save("tasks", { ...t, seen: taskStamp(t) })}>Vi o aviso</button>
+                  <button className="btn-ghost on" style={{ background: "rgb(var(--safe))" }} onClick={() => toggleTask(t)}>Já fiz</button>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
         <AlertBanner alerts={d.activeAlerts} onAck={ack} onResolve={resolve} />
 
         <div key={tab} className="fade">
@@ -363,7 +393,7 @@ export default function App() {
 
       {modal === "settings" && (
         <Modal onClose={() => setModal(null)}>
-          <SettingsModal onLogout={leave} cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
+          <SettingsModal alerts={alerts} onLogout={leave} cloud={cloud} theme={theme} progress={pr} onClose={() => setModal(null)} onTerms={() => setModal("terms")} />
         </Modal>
       )}
 

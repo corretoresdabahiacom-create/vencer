@@ -20,6 +20,6 @@ export async function verify(token, getKeys = googleKeys, now = Date.now() / 100
     if (!jwk) return null;
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, bytes(s), new TextEncoder().encode(`${h}.${p}`));
-    return ok ? { uid: body.sub, email: body.email || "" } : null;
+    return ok ? { uid: body.sub, email: body.email || "", verified: body.email_verified === true } : null;
   } catch { return null; }
 }

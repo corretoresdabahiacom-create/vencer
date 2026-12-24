@@ -6,11 +6,13 @@ import Icon3D from "./Icon3D.jsx";
 import Account from "./Account.jsx";
 import { PinSettings } from "./Pin.jsx";
 import { removePin } from "../utils/pin.js";
+import AlertSettings from "./AlertSettings.jsx";
+import { forgetPush } from "../native/pushApi.js";
 
 const MODES = [["light", "Claro", Sun], ["dark", "Noite", Moon], ["auto", "Auto", MonitorSmartphone]];
 const STATUS = [["safe", "Em dia"], ["warn", "Atenção"], ["urgent", "Urgente"]];
 
-export default function SettingsModal({ theme, progress, cloud, onClose, onTerms, onLogout }) {
+export default function SettingsModal({ theme, progress, cloud, onClose, onTerms, onLogout, alerts }) {
   const { settings: s, set, reset } = theme;
   const fileRef = useRef(null);
   const [msg, setMsg] = useState("");
@@ -30,7 +32,7 @@ export default function SettingsModal({ theme, progress, cloud, onClose, onTerms
   async function wipe() {
     if (!confirm(cloud.email ? "Apagar os itens deste aparelho e sair da conta? A cópia na nuvem fica (para apagá-la, use Excluir minha conta)." : "Apagar TODOS os seus itens deste aparelho? Isso não pode ser desfeito.")) return;
     if (cloud.email) await cloud.logout();
-    cloud.forget(); removePin(); clearAll(); location.reload();
+    await forgetPush(); cloud.forget(); removePin(); clearAll(); location.reload();
   }
 
   return (
@@ -78,6 +80,7 @@ export default function SettingsModal({ theme, progress, cloud, onClose, onTerms
         <span className="text-sm leading-snug"><b>Modo calmo</b>: esconde sequência, XP, conquistas, confete e mensagens de parabéns. Os lembretes continuam iguais.</span>
       </label>
 
+      <AlertSettings alerts={alerts} cloud={cloud} />
       <PinSettings />
       <Account cloud={cloud} onTerms={onTerms} onLogout={onLogout} />
 

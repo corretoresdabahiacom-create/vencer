@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { parseQuick } from "../src/utils/quick.js";
 const now = new Date(2026, 11, 23);
-assert.deepEqual(parseQuick("luz 120 dia 10", now), { type: "saida", title: "Luz", amount: 120, date: "2027-01-10" });
-assert.deepEqual(parseQuick("recebi salário R$ 2.500,50 hoje", now), { type: "entrada", title: "Recebi salário", amount: 2500.5, date: "2026-12-23" });
-assert.deepEqual(parseQuick("ligar pro médico amanhã", now), { type: "tarefa", title: "Ligar pro médico", amount: 0, date: "2026-12-24" });
+assert.deepEqual(parseQuick("luz 120 dia 10", now), { type: "saida", title: "Luz", amount: 120, date: "2027-01-10", time: "" });
+assert.deepEqual(parseQuick("recebi salário R$ 2.500,50 hoje", now), { type: "entrada", title: "Recebi salário", amount: 2500.5, date: "2026-12-23", time: "" });
+assert.deepEqual(parseQuick("ligar pro médico amanhã", now), { type: "tarefa", title: "Ligar pro médico", amount: 0, date: "2026-12-24", time: "" });
 assert.equal(parseQuick("pagar aluguel 31/12", now).date, "2026-12-31");
 assert.equal(parseQuick("comprar pão", now).date, "");
+assert.deepEqual(parseQuick("dentista amanhã às 15h", now), { type: "tarefa", title: "Dentista", amount: 0, date: "2026-12-24", time: "15:00" });
+assert.equal(parseQuick("reunião 9:30", now).time, "09:30");
+assert.equal(parseQuick("remédio 8h15 hoje", now).time, "08:15");
+assert.equal(parseQuick("luz 120 dia 10", now).time, "");
 console.log("quick: ok");

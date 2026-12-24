@@ -1,5 +1,6 @@
 import { family } from "./family.js";
 import { verify } from "./token.js";
+import { push, tick } from "./push.js";
 // API social do Vence (opt-in): só apelido, XP e sequência. Nunca recebe garantias, assinaturas, valores ou fotos.
 // shortcut: XP vem do aparelho (dá para forjar); serve para ranking entre amigos, não para prêmios. Se houver prêmio, validar no servidor.
 
@@ -77,16 +78,21 @@ async function handle(req, env, path) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
   // Criar jogador e adicionar por código: limite por IP contra spam e tentativa de adivinhar código.
-  if (["/api/join", "/api/add", "/api/family/join", "/api/family/preview", "/api/family/create", "/api/family/invite"].includes(path) && env.LIMITER) {
+  if (["/api/join", "/api/add", "/api/family/join", "/api/family/preview", "/api/family/create", "/api/family/invite", "/api/push/email"].includes(path) && env.LIMITER) {
     const { success } = await env.LIMITER.limit({ key: req.headers.get("cf-connecting-ip") || "?" });
     if (!success) return json({ error: "Muitas tentativas. Espere um minuto." }, 429);
   }
   const text = await req.text();
-  if (text.length > 2000) return json({ error: "Pedido grande demais." }, 413);
+  if (text.length > (path === "/api/push/sync" ? 4000 : 2000)) return json({ error: "Pedido grande demais." }, 413);
   let body;
   try { body = JSON.parse(text); } catch { body = null; }
   if (!body || typeof body !== "object") return json({ error: "Pedido inválido." }, 400);
   try {
+    if (path.startsWith("/api/push/")) {
+      if (!body.id && path === "/api/push/sync" && env.LIMITER && !(await env.LIMITER.limit({ key: req.headers.get("cf-connecting-ip") || "?" })).success) return json({ error: "Muitas tentativas. Espere um minuto." }, 429);
+      const r = await push(path.slice("/api/push/".length), body, env, verify);
+      return json(r.body, r.status);
+    }
     if (!path.startsWith("/api/family/")) return await route(path, body, env);
     const user = await verify(body.idToken);
     if (!user) return json({ error: "Entre na sua conta de novo." }, 401);
@@ -102,4 +108,5 @@ export default {
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(req);
     return cors(await handle(req, env, path), req.headers.get("origin"));
   },
+  async scheduled(_event, env) { await tick(env); },
 };

@@ -23,9 +23,12 @@ export function parseQuick(text, now = new Date()) {
     const last = new Date(now.getFullYear(), now.getMonth() + skip + 1, 0).getDate();
     return iso(new Date(now.getFullYear(), now.getMonth() + skip, Math.min(+d, last)));
   });
+  let time = "";
+  const h = t.match(/\s(?:[àa]s?\s+)?([01]?\d|2[0-3])(?::([0-5]\d)|\s?h(?:oras?)?([0-5]\d)?)(?=\s)/i);
+  if (h) { time = `${h[1].padStart(2, "0")}:${h[2] || h[3] || "00"}`; t = t.replace(h[0], " "); }
   const money = t.match(/\s(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?:\s*reais)?(?=\s)/i);
   if (money) t = t.replace(money[0], " ");
   const income = /\s(recebi|receber|sal[áa]rio|entrada|ganhei|vendi)(?=\s)/i.test(t);
   const title = t.replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
-  return { type: money ? (income ? "entrada" : "saida") : "tarefa", title, amount: money ? toNumber(money[1]) : 0, date };
+  return { type: money ? (income ? "entrada" : "saida") : "tarefa", title, amount: money ? toNumber(money[1]) : 0, date, time };
 }

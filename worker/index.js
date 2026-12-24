@@ -1,6 +1,7 @@
+import { DurableObject } from "cloudflare:workers";
 import { family } from "./family.js";
 import { verify } from "./token.js";
-import { push, tick } from "./push.js";
+import { push, tick, nextAt } from "./push.js";
 // API social do Vence (opt-in): só apelido, XP e sequência. Nunca recebe garantias, assinaturas, valores ou fotos.
 // shortcut: XP vem do aparelho (dá para forjar); serve para ranking entre amigos, não para prêmios. Se houver prêmio, validar no servidor.
 
@@ -91,6 +92,7 @@ async function handle(req, env, path) {
     if (path.startsWith("/api/push/")) {
       if (!body.id && path === "/api/push/sync" && env.LIMITER && !(await env.LIMITER.limit({ key: req.headers.get("cf-connecting-ip") || "?" })).success) return json({ error: "Muitas tentativas. Espere um minuto." }, 429);
       const r = await push(path.slice("/api/push/".length), body, env, verify);
+      if (r.next) await env.CLOCK.get(env.CLOCK.idFromName("main")).wake(r.next);
       return json(r.body, r.status);
     }
     if (!path.startsWith("/api/family/")) return await route(path, body, env);
@@ -108,5 +110,18 @@ export default {
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(req);
     return cors(await handle(req, env, path), req.headers.get("origin"));
   },
-  async scheduled(_event, env) { await tick(env); },
 };
+
+// Despertador dos avisos: acorda só no horário do próximo. (A conta já usa todas as tarefas agendadas do plano grátis.)
+export class Clock extends DurableObject {
+  async wake(at) {
+    const cur = await this.ctx.storage.getAlarm();
+    if (!cur || at < cur) await this.ctx.storage.setAlarm(at);
+  }
+  async alarm() {
+    let at;
+    try { await tick(this.env); at = await nextAt(this.env); }
+    catch (e) { console.error("despertador", e?.message); at = Date.now() + 60000; }
+    if (at) await this.wake(Math.max(at, Date.now() + 2000));
+  }
+}

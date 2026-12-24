@@ -9,7 +9,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }],
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   "d1_databases": [
     { "binding": "DB", "database_name": "vencer-social", "database_id": "820648d3-1e2c-4924-836a-26e89796ace3" }

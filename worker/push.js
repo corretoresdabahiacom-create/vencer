@@ -49,14 +49,14 @@ export async function push(action, b, env, verify, now = Date.now()) {
   if (action === "sync" && !b.id) {
     const id = crypto.randomUUID(), token = crypto.randomUUID();
     await q("INSERT INTO push_devices (id,token_hash,endpoint,times,next,updated) VALUES (?,?,?,?,?,?)", id, await sha(token), b.endpoint || null, JSON.stringify(list), next, now).run();
-    return ok({ id, token });
+    return { ...ok({ id, token }), next: next && next * 60000 };
   }
   const dev = await q("SELECT * FROM push_devices WHERE id=?", String(b.id || "")).first();
   if (!dev || dev.token_hash !== (await sha(String(b.token || "")))) return fail("Aparelho não encontrado.", 401);
   // O app sincroniza ao ser aberto: a lista nova só tem o futuro, então as repetições do que já tocou param aqui.
   if (action === "sync") {
     await q("UPDATE push_devices SET endpoint=?, times=?, next=?, updated=? WHERE id=?", b.endpoint || null, JSON.stringify(list), next, now, dev.id).run();
-    return ok({ email: !!dev.email });
+    return { ...ok({ email: !!dev.email }), next: next && next * 60000 };
   }
   if (action === "off") { await q("DELETE FROM push_devices WHERE id=?", dev.id).run(); return ok(); }
   if (action === "email") {
@@ -71,10 +71,15 @@ export async function push(action, b, env, verify, now = Date.now()) {
   return fail("Não encontrado.", 404);
 }
 
-// Roda a cada minuto. shortcut: 20 aparelhos por minuto (limite de chamadas do plano grátis); com muitos usuários, usar Queues.
+export async function nextAt(env) {
+  const { t } = await env.DB.prepare("SELECT MIN(next) AS t FROM push_devices WHERE next>?").bind(0).first();
+  return t && t * 60000;
+}
+
+// shortcut: 20 aparelhos por vez, a cada 2 s (limite de chamadas do plano grátis); com milhares no mesmo horário, usar Queues.
 export async function tick(env, send = (...a) => fetch(...a), now = Date.now()) {
   const db = env.DB, q = (sql, ...a) => db.prepare(sql).bind(...a), min = Math.floor(now / 60000);
-  if (min % 1440 === 0) await q("DELETE FROM push_devices WHERE updated<?", now - 180 * 864e5).run();
+  if (min % 60 === 0) await q("DELETE FROM push_devices WHERE updated<?", now - 180 * 864e5).run();
   const { results } = await q("SELECT * FROM push_devices WHERE next<=? ORDER BY next LIMIT 20", min).all();
   if (!results.length) return;
   const keys = await vapid(db), mailed = new Set();

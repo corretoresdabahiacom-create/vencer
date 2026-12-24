@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { push, tick, plan, validEndpoint } from "../worker/push.js";
+import { push, tick, nextAt, plan, validEndpoint } from "../worker/push.js";
 import { reminders, dueTasks } from "../src/utils/reminders.js";
 
 const sql = new DatabaseSync(":memory:");
@@ -42,11 +42,13 @@ await sync([T + 100], T);
 assert.equal((await run(T + 100)).length, 2);
 await sync([T + 100], T + 101); // abriu o app
 assert.deepEqual(await run(T + 105), [], "abrir o app para as repetições");
-await sync([T + 200], T + 101);
+assert.equal((await sync([T + 200], T + 101)).next, (T + 200) * M);
+assert.equal(await nextAt(env), (T + 200) * M);
 status = 410; await run(T + 200);
 assert.equal(sql.prepare("SELECT endpoint FROM push_devices").get().endpoint, null, "aparelho que saiu é esquecido");
 await push("off", { id, token }, env, user(true));
 assert.equal(sql.prepare("SELECT COUNT(*) n FROM push_devices").get().n, 0);
+assert.equal(await nextAt(env), null);
 
 const t = { kind: "tarefa", id: "1", name: "Dentista", dueDate: "2026-12-24", time: "15:00" };
 assert.equal(reminders([t]).length, 1);

@@ -1,0 +1,4 @@
+# Canal para relatar falhas de segurança do Vence.
+Contact: mailto:[SEU-EMAIL-DE-CONTATO]
+Preferred-Languages: pt-BR, en
+Expires: 2027-12-31T23:59:59Z

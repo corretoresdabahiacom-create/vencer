@@ -1,0 +1,19 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - name: Autotestes
+        run: for f in scripts/check-*.mjs; do echo "== $f =="; node "$f"; done
+      - name: Build
+        run: npm run build
+      - name: Dependências vulneráveis (produção)
+        run: npm audit --omit=dev --audit-level=high

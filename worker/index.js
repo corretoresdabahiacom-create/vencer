@@ -7,7 +7,7 @@ import { push, tick, nextAt } from "./push.js";
 
 // O site usa o mesmo domínio; só o app instalado (Capacitor) precisa de CORS.
 const APP_ORIGINS = ["https://localhost", "capacitor://localhost"];
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000", "referrer-policy": "no-referrer" } });
 const cors = (res, origin) => {
   if (APP_ORIGINS.includes(origin)) {
     res.headers.set("access-control-allow-origin", origin);

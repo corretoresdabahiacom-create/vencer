@@ -3,6 +3,7 @@ import Field from "./Field.jsx";
 import { explain } from "../cloud/useCloud.js";
 import { familyCall } from "../social/familyApi.js";
 import { mailOff } from "../native/pushApi.js";
+import { weakPassword } from "../utils/password.js";
 
 export default function Account({ cloud, onTerms, onLogout, startOpen = false }) {
   const [open, setOpen] = useState(startOpen);
@@ -41,7 +42,7 @@ export default function Account({ cloud, onTerms, onLogout, startOpen = false })
           <Field label="Senha (conta nova: 8 ou mais)"><input type="password" autoComplete="current-password" className="input" value={pass} onChange={(e) => setPass(e.target.value)} /></Field>
           <div className="flex flex-wrap gap-2 mb-2">
             <button type="submit" className="btn-ghost on">Entrar</button>
-            <button type="button" onClick={pass.length < 8 ? () => setMsg("Para criar conta, use uma senha com 8 ou mais caracteres.") : run((m) => m.register(mail, pass))} className="btn-ghost">Criar conta</button>
+            <button type="button" onClick={() => { const w = weakPassword(pass, mail); w ? setMsg(w) : run((m) => m.register(mail, pass))(); }} className="btn-ghost">Criar conta</button>
             <button type="button" onClick={run((m) => m.resetPassword(mail), "Se houver conta, o e-mail de troca de senha foi enviado.")} className="btn-ghost">Esqueci a senha</button>
           </div>
           <p className="text-xs text-muted">Ao criar a conta, seus itens (sem as fotos) são guardados no Google Firebase. <button type="button" onClick={onTerms} className="underline">Ver termos</button></p>

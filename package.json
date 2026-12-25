@@ -21,7 +21,7 @@
     "@grpc/grpc-js": "^1.14.7"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.7.2",
+    "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^8.7.2",
     "@capacitor/ios": "^8.7.2",
     "@vitejs/plugin-react": "^4.2.1",

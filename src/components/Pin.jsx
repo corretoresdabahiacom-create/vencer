@@ -2,6 +2,7 @@ import { useState } from "react";
 import Field from "./Field.jsx";
 import { Logo } from "./Tabs.jsx";
 import { hasPin, setPin, checkPin, removePin } from "../utils/pin.js";
+import * as vault from "../utils/vault.js";
 
 const Input = ({ value, onChange, label }) => (
   <input type="password" inputMode="numeric" autoComplete="off" maxLength={6} aria-label={label} className="input text-center tracking-[.5em] text-2xl"
@@ -16,7 +17,9 @@ export function LockScreen({ onOpen, onForgot }) {
     if (pin.length < 4) return;
     const r = await checkPin(pin);
     set("");
-    r === "ok" ? onOpen() : setMsg(problem(r));
+    if (r !== "ok") return setMsg(problem(r));
+    if (!(await vault.openWith(pin))) return setMsg("Não consegui abrir seus dados. Tente de novo.");
+    onOpen();
   }
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4">
@@ -37,10 +40,10 @@ export function PinSettings() {
   const [old, setOld] = useState(""), [a, setA] = useState(""), [b, setB] = useState(""), [msg, setMsg] = useState("");
   async function act(remove) {
     if (on) { const r = await checkPin(old); if (r !== "ok") return setMsg(problem(r)); }
-    if (remove) { removePin(); setOn(false); setMsg("PIN removido."); }
+    if (remove) { vault.forget(); removePin(); setOn(false); setMsg("PIN removido."); }
     else {
       if (a.length < 4 || a !== b) return setMsg("Digite 4 a 6 números, iguais nos dois campos.");
-      await setPin(a); setOn(true); setMsg("PIN salvo. Ele será pedido ao abrir o app.");
+      await setPin(a); await vault.prime(a); setOn(true); setMsg("PIN salvo. Seus dados passam a ficar cifrados quando o app sai da tela.");
     }
     setOld(""); setA(""); setB("");
   }

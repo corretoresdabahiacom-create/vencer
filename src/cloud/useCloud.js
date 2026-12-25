@@ -21,7 +21,7 @@ export function useCloud() {
   const api = useRef(null), timer = useRef(null), busy = useRef(false), user = useRef(null);
 
   async function run() {
-    if (!user.current || busy.current) return;
+    if (!user.current || busy.current || localStorage.getItem("vence-vault")) return; // cofre fechado: não sincroniza
     busy.current = true;
     try {
       const st = read();

@@ -16,9 +16,10 @@ function readLocal() {
     return { warranties: [], subs: [], prazos: [], money: [], tasks: [], accounts: [] };
   }
 }
-const writeLocal = (d) => { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); globalThis.dispatchEvent?.(new Event("vence-local")); };
+const sealed = () => !!localStorage.getItem("vence-vault"); // cofre do PIN fechado: não sobrescrever
+const writeLocal = (d) => { if (sealed()) return; localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); globalThis.dispatchEvent?.(new Event("vence-local")); };
 export const readAll = readLocal;
-export const writeAll = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); // usado pela sincronização: não avisa de volta
+export const writeAll = (d) => { if (sealed()) return; localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }; // sincronização: não avisa de volta
 
 function add(list, item) {
   const data = readLocal();

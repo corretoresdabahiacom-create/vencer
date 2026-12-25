@@ -8,7 +8,7 @@ async function derive(pin, salt) {
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 150000, hash: "SHA-256" }, base, 256));
 }
 export const hasPin = () => !!localStorage.getItem(KEY);
-export const removePin = () => { localStorage.removeItem(KEY); localStorage.removeItem(TRY); };
+export const removePin = () => { localStorage.removeItem(KEY); localStorage.removeItem(TRY); localStorage.removeItem("vence-vault"); localStorage.removeItem("vence-vks"); };
 export async function setPin(pin) {
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   localStorage.setItem(KEY, JSON.stringify({ salt, hash: await derive(pin, salt) }));

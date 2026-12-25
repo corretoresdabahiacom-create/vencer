@@ -34,6 +34,7 @@ import Login from "./components/Login.jsx";
 import Family from "./components/Family.jsx";
 import { LockScreen } from "./components/Pin.jsx";
 import { hasPin, removePin } from "./utils/pin.js";
+import * as vault from "./utils/vault.js";
 import { warrantyKit } from "./utils/warrantyKit.js";
 import { captureInvite, dropInvite } from "./social/familyApi.js";
 import { clearAll } from "./api/client.js";
@@ -78,11 +79,13 @@ export default function App() {
   // Volta a pedir o PIN se o app ficar mais de 1 minuto em segundo plano.
   useEffect(() => {
     let left = 0;
-    const onVis = () => {
-      if (document.visibilityState === "hidden") left = Date.now();
-      else if (left && hasPin() && Date.now() - left > 60000) setLocked(true);
+    const onVis = async () => {
+      if (document.visibilityState === "hidden") { left = Date.now(); await vault.seal(); }
+      else if (left && hasPin() && Date.now() - left > 60000) setLocked(true); // a tela de bloqueio decifra
+      else if (left && await vault.unseal()) { dispatchEvent(new Event("vence-remote")); dispatchEvent(new Event("vence-local")); }
     };
     document.addEventListener("visibilitychange", onVis);
+    addEventListener("pagehide", () => vault.seal());
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
   const hidden = useHidden(); // redesenha a tela quando o olhinho muda
@@ -186,9 +189,9 @@ export default function App() {
   async function forgotPin() {
     if (!confirm("Apagar TODOS os itens deste aparelho e o PIN? A cópia na nuvem, se houver, continua.")) return;
     try { if (localStorage.getItem("vence-cloud")) await cloud.logout(); } catch { return alert("Sem internet para sair da conta. Tente de novo."); }
-    await forgetPush(); cloud.forget(); removePin(); clearAll(); dropInvite(); localStorage.removeItem(GUEST_KEY); location.reload();
+    await forgetPush(); cloud.forget(); vault.wipe(); removePin(); clearAll(); dropInvite(); localStorage.removeItem(GUEST_KEY); location.reload();
   }
-  if (locked) return <><Blobs /><LockScreen onOpen={() => setLocked(false)} onForgot={forgotPin} /></>;
+  if (locked) return <><Blobs /><LockScreen onOpen={() => { setLocked(false); dispatchEvent(new Event("vence-remote")); if (localStorage.getItem("vence-cloud")) cloud.load().catch(() => {}); }} onForgot={forgotPin} /></>;
   // Quem chega por convite cria a conta na própria tela da família.
   if (!entered && modal !== "family" && modal !== "terms") return (
     <>

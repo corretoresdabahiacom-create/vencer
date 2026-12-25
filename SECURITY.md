@@ -38,7 +38,8 @@ Itens marcados **[você]** dependem de uma ação sua; **[advogado]** precisam d
   só o próprio documento, com lista de campos permitidos e limite de tamanho.
 - **Segredos:** chave do Brevo e afins ficam como *Secret* no Cloudflare, nunca no repositório.
   A `apiKey` do Firebase é pública por natureza (vai no navegador).
-- **PIN local (opcional):** hash PBKDF2 com sal; trava a tela e atrasa após 5 erros.
+- **PIN local (opcional):** hash PBKDF2 com sal; trava a tela e atrasa após 5 erros. Com o PIN ativo, os
+  itens e os tokens do app são **cifrados no aparelho (AES-GCM)** sempre que o app sai da tela.
 - **CI:** a cada envio, o GitHub roda os autotestes, o build e `npm audit` (`.github/workflows/ci.yml`);
   o Dependabot abre PRs de atualização semanalmente.
 
@@ -91,12 +92,13 @@ Contato para denúncia de falhas: `public/.well-known/security.txt` **[você]** 
 
 ## 6. Riscos residuais (aceitos, mas você precisa saber)
 
-- **XP e sequência vêm do aparelho e podem ser forjados.** Serve para competir entre amigos; **não dê
-  prêmios** com base nisso sem validar no servidor.
+- **XP e sequência vêm do aparelho.** O servidor agora limita pela idade da conta (bloqueia valores
+  impossíveis), mas não elimina a forja. Serve para competir entre amigos; **não dê prêmios** sem validar no servidor.
 - **Idade é autodeclarada.** Não há conteúdo proibido a menores; mesmo assim, o app é 18+.
-- **O PIN trava a tela, não criptografa.** Quem tiver acesso técnico ao aparelho lê o armazenamento.
-- **Tokens no navegador:** por ser um app que roda no aparelho, o token da conta (Firebase) e o do
-  aparelho ficam no armazenamento local — inerente a PWAs.
+- **Com o PIN ativo, os dados e tokens ficam cifrados (AES-GCM) quando o app sai da tela.** Sem PIN,
+  contam apenas com a cifra do próprio sistema operacional do celular.
+- **Tokens no aparelho:** com o PIN, os tokens do app ficam cifrados em repouso. O token da conta
+  (Firebase) fica no IndexedDB, gerido pelo SDK — inerente a PWAs.
 - **Sem MFA e sem painel de administração** até aqui (não há área administrativa que trate dados de
   clientes). Se um dia existir, exigir MFA e registro de operações privilegiadas.
 

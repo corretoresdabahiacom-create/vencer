@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { family } from "./family.js";
 import { verify } from "./token.js";
 import { push, tick, nextAt } from "./push.js";
+import { capProgress } from "./progress.js";
 // API social do Vence (opt-in): só apelido, XP e sequência. Nunca recebe garantias, assinaturas, valores ou fotos.
 // shortcut: XP vem do aparelho (dá para forjar); serve para ranking entre amigos, não para prêmios. Se houver prêmio, validar no servidor.
 
@@ -40,9 +41,10 @@ async function route(path, b, env) {
   if (path === "/api/join") {
     const nick = clean(b.nick);
     if (nick.length < 2) return json({ error: "Escolha um apelido com 2 ou mais letras." }, 400);
-    const id = crypto.randomUUID(), token = crypto.randomUUID(), code = rand(6);
-    await env.DB.prepare("INSERT INTO players (id,token_hash,nick,code,xp,streak,updated) VALUES (?,?,?,?,?,?,?)")
-      .bind(id, await sha(token), nick, code, int(b.xp, 1e7), int(b.streak, 3650), Date.now()).run();
+    const id = crypto.randomUUID(), token = crypto.randomUUID(), code = rand(6), now = Date.now();
+    const cap = capProgress(b.xp, b.streak, now, now);
+    await env.DB.prepare("INSERT INTO players (id,token_hash,nick,code,xp,streak,created,updated) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(id, await sha(token), nick, code, cap.xp, cap.streak, now, now).run();
     if (b.invite) {
       const f = await env.DB.prepare("SELECT id FROM players WHERE code=?").bind(String(b.invite).toUpperCase().trim()).first();
       if (f) await link(env, id, f.id);
@@ -59,7 +61,8 @@ async function route(path, b, env) {
     return json({ ok: true, nick: f.nick });
   }
   if (path === "/api/sync") {
-    await env.DB.prepare("UPDATE players SET xp=?, streak=?, updated=? WHERE id=?").bind(int(b.xp, 1e7), int(b.streak, 3650), Date.now(), me.id).run();
+    const cap = capProgress(b.xp, b.streak, me.created, Date.now());
+    await env.DB.prepare("UPDATE players SET xp=?, streak=?, updated=? WHERE id=?").bind(cap.xp, cap.streak, Date.now(), me.id).run();
     const { results } = await env.DB.prepare(
       "SELECT p.id,p.nick,p.xp,p.streak FROM players p WHERE p.id=? OR p.id IN (SELECT b FROM friends WHERE a=?) ORDER BY p.xp DESC LIMIT 50"
     ).bind(me.id, me.id).all();

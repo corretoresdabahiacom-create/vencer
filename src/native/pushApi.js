@@ -27,6 +27,7 @@ export async function saveLocal(list, unseen) {
   await (await caches.open(CACHE)).put(LIST, new Response(JSON.stringify({ unseen, list })));
 }
 export async function syncPush(list, create = false) {
+  if (localStorage.getItem("vence-vault")) return {}; // cofre fechado
   const ep = await endpoint(), dev = read();
   if (!dev && !ep && !create) return {};
   const times = [...new Set(list.map((r) => Math.floor(r.at / 60000)))];
